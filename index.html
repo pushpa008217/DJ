@@ -1,1260 +1,1359 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DJ Pushpa — Mobile-Friendly YouTube DJ</title>
-  <!-- Load Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Inter & JetBrains Mono Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-        }
-      }
-    };
-  </script>
-  <style>
-    :root {
-      --bg-base: #07090e;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- YouTube refuses to play embeds (error 153) when the page sends no referrer. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0d2233">
+<title>VibeMix DJ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d2233'/%3E%3Cpath d='M4 8 28 24H4z' fill='%23ffb22e'/%3E%3Cpath d='M28 8 4 24h24z' fill='%23ff5c9e' fill-opacity='.85'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0d2233; --panel:#143046; --raised:#1c3d57; --line:#2b526f; --field:#0a1b29;
+  --text:#f1f6f4; --muted:#a6bfce;
+  --left:#ffb22e; --right:#ff5c9e; --ok:#63dcae; --bad:#ff8a73;
+  --display:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif;
+  --body:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:500 15px/1.45 var(--body);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px 64px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-    body {
-      background-color: var(--bg-base);
-      color: #f1f5f9;
-      background-image:
-        radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.09) 0%, transparent 40%),
-        radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.09) 0%, transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.05) 0%, transparent 45%);
-      min-height: 100vh;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-    }
+/* Buttons and fields */
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--raised);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-decoration:none;color:var(--text)}
+.btn:hover{background:#264d6b}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.quiet{background:transparent}
+.btn.quiet:hover{background:var(--raised)}
+.btn.icon{width:40px;padding:0}
+.btn.solid{background:var(--text);border-color:var(--text);color:var(--bg)}
+.btn.solid:hover{background:#fff}
+.btn[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#06241a}
+.field{min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);width:100%}
+.field::placeholder{color:#8aa5b6;opacity:1}
+select.field{width:auto;padding-right:8px;cursor:pointer}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.i.f{fill:currentColor;stroke:none}
 
-    /* Hide scrollbar for horizontal mobile filter strip */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+/* Top bar */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 0}
+.top h1{font:800 27px/1 var(--display);letter-spacing:-.02em;margin-right:auto}
+.api{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.api i{width:9px;height:9px;border-radius:50%;background:var(--left)}
+.api.ok i{background:var(--ok)} .api.bad i{background:var(--bad)}
+.notice{background:#4a3410;border:1px solid #8b6421;border-radius:10px;padding:14px 16px;margin-bottom:16px;display:flex;gap:14px;align-items:flex-start}
+.notice>div{flex:1;min-width:0;max-width:85ch}
+.notice>.btn{margin-left:auto}
+.notice code{background:#0006;padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+.notice ol{margin:6px 0 0;padding-left:20px}
 
-    /* Custom Mix Slider Styling (Larger touch target on mobile) */
-    input[type="range"].mix-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 12px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #06b6d4 0%, #334155 50%, #a855f7 100%);
-      outline: none;
-      cursor: pointer;
-      touch-action: none;
-    }
-    input[type="range"].mix-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 32px;
-      height: 44px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.5);
-      cursor: grab;
-      transition: transform 0.12s ease;
-    }
-    input[type="range"].mix-slider::-webkit-slider-thumb:active {
-      cursor: grabbing;
-      transform: scale(1.06);
-    }
-    input[type="range"].mix-slider::-moz-range-thumb {
-      width: 32px;
-      height: 44px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.5);
-      cursor: grab;
-    }
+/* Decks */
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.deck{--c:var(--left);background:var(--panel);border-radius:14px;border-top:5px solid var(--c);padding:14px 16px 16px;min-width:0;position:relative}
+.deck.right{--c:var(--right)}
+.deck.over{outline:3px solid var(--c);outline-offset:3px}
+.dhead{display:flex;gap:12px;align-items:flex-start;min-height:52px;margin-bottom:10px}
+.beat{width:14px;height:14px;border-radius:50%;background:var(--c);opacity:.35;margin-top:7px;flex:none}
+.beat.on{animation:beat var(--beat,.48s) ease-out infinite}
+@keyframes beat{0%{transform:scale(1.35);opacity:1}100%{transform:scale(.85);opacity:.3}}
+.dname{flex:1;min-width:0}
+.dname h2{font:700 21px/1.2 var(--display);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dname p{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbpm{text-align:right;flex:none;line-height:1.1}
+.dbpm b{font:800 26px/1 var(--display);color:var(--c)}
+.dbpm span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.screen{position:relative;aspect-ratio:16/9;max-height:max(210px,calc(100vh - 500px));width:100%;background:#000;border-radius:8px;overflow:hidden}
+.screen iframe,.screen .yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cover{position:absolute;inset:0;background:var(--field);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:16px}
+.cover p{max-width:42ch;color:var(--muted)}
+.cover strong{font:700 18px/1.25 var(--display);color:var(--text)}
+.cover .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+/* While something is being dragged, this sits over the video so the drop is not swallowed by YouTube's frame. */
+.shield{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0a1b29d9;font:700 19px var(--display);color:var(--c)}
+.dragging .shield{display:flex}
+.seek{display:grid;grid-template-columns:46px 1fr 52px;gap:10px;align-items:center;margin:10px 0 8px;font-size:14px;color:var(--muted)}
+.seek span:last-child{text-align:right}
+.track{position:relative;height:26px}
+.track input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.mark{position:absolute;top:1px;width:3px;height:24px;margin-left:-1px;background:var(--text);pointer-events:none;border-radius:2px;z-index:1}
+.mark.hot{background:var(--c);height:8px}
+.mark.out{background:var(--bad)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pads+.ctl{margin-top:10px}
+.play{background:var(--c);border-color:var(--c);color:#1a1005;min-width:104px;font-weight:700}
+.play:hover{background:var(--c);filter:brightness(1.1)}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.pad{position:relative}
+.pad>.btn{width:100%;padding:0 6px;background:transparent;border-style:dashed;color:var(--muted)}
+.pad.set>.btn:first-child{border-style:solid;border-color:var(--c);color:var(--text);background:var(--raised);justify-content:flex-start;padding-left:12px}
+.pad .clr{position:absolute;right:0;top:0;width:32px;height:40px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:18px}
+.pad .clr:hover{color:var(--text)}
+.grp{display:flex;align-items:center;gap:6px}
+.grp output{min-width:46px;text-align:center;font-weight:700}
+.vol{flex:1;min-width:170px;display:flex;align-items:center;gap:8px}
+.vol output{min-width:42px;text-align:right;color:var(--muted)}
 
-    /* Individual Volume Sliders (Bigger thumbs for phone touch) */
-    input[type="range"].vol-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 8px;
-      border-radius: 999px;
-      background: #1e293b;
-      outline: none;
-      cursor: pointer;
-      touch-action: none;
-    }
-    input[type="range"].vol-slider.cyan::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      background: #22d3ee;
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
-    }
-    input[type="range"].vol-slider.purple::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      background: #c084fc;
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 10px rgba(192, 132, 252, 0.7);
-    }
-    input[type="range"].vol-slider.cyan::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      background: #22d3ee;
-      border: 2px solid #0f172a;
-    }
-    input[type="range"].vol-slider.purple::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      background: #c084fc;
-      border: 2px solid #0f172a;
-    }
+/* Sliders */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;height:28px;flex:1;min-width:0;margin:0;--c2:var(--c,var(--text))}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c2) var(--p,0%),#3a6180 var(--p,0%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c2) var(--p,0%),#3a6180 var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text);margin-top:-6px;border:0}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text);border:0}
 
-    /* Drag-over visual highlight */
-    .slot-drop-active {
-      border-color: #22d3ee !important;
-      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.35), 0 0 30px rgba(6, 182, 212, 0.25) !important;
-      background-color: rgba(6, 182, 212, 0.08) !important;
-    }
-    .slot-drop-active-purple {
-      border-color: #c084fc !important;
-      box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.35), 0 0 30px rgba(168, 85, 247, 0.25) !important;
-      background-color: rgba(168, 85, 247, 0.08) !important;
-    }
+/* Crossfader: the two shapes are each deck's real volume curve */
+.fader{position:sticky;top:0;z-index:20;margin:16px -20px 0;padding:12px 20px;background:var(--bg);display:grid;grid-template-columns:82px 1fr 82px;gap:14px;align-items:center;border-bottom:1px solid var(--line)}
+.lvl{font:800 24px/1 var(--display);color:var(--left)}
+.lvl small{display:block;font:600 14px/1.3 var(--body);color:var(--muted)}
+.lvl.r{text-align:right;color:var(--right)}
+.xf{position:relative;height:58px}
+.xf svg{position:absolute;inset:0 11px;width:calc(100% - 22px);height:100%;border-radius:6px;background:var(--field)}
+.xf .a{fill:var(--left)} .xf .b{fill:var(--right)}
+.xf .a,.xf .b{mix-blend-mode:screen;fill-opacity:.72}
+.xf input{position:absolute;inset:0;width:100%;height:100%}
+.xf input::-webkit-slider-runnable-track{height:58px;background:none}
+.xf input::-moz-range-track{height:58px;background:none}
+.xf input::-webkit-slider-thumb{width:22px;height:58px;margin:0;border-radius:5px;background:linear-gradient(90deg,#fff 9px,#0d2233 9px 13px,#fff 13px);box-shadow:0 0 0 3px var(--bg)}
+.xf input::-moz-range-thumb{width:22px;height:58px;border-radius:5px;background:linear-gradient(90deg,#fff 9px,#0d2233 9px 13px,#fff 13px);box-shadow:0 0 0 3px var(--bg)}
+.mixopts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 0 24px}
+.mixopts label{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.mixopts .master{flex:1;min-width:190px;max-width:300px;margin-left:auto}
+.autotext{flex-basis:100%;color:var(--muted)}
 
-    /* BPM Pulse Dot Animation */
-    @keyframes bpmBeat {
-      0%, 100% { transform: scale(1); opacity: 0.7; }
-      15% { transform: scale(1.65); opacity: 1; }
-      35% { transform: scale(1); opacity: 0.7; }
-    }
-    .bpm-pulse {
-      animation: bpmBeat var(--beat-duration, 0.5s) ease-in-out infinite;
-    }
+/* Library and queue */
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.lower h2{font:700 22px/1.2 var(--display);letter-spacing:-.01em}
+.lhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:12px}
+.lhead p{color:var(--muted)}
+.add{background:var(--panel);border-radius:12px;padding:14px;margin-bottom:16px}
+.add .line{display:flex;gap:8px;align-items:flex-start}
+.add textarea{resize:none;height:42px;line-height:1.5;overflow:hidden}
+.add .hint{color:var(--muted);font-size:14px;margin-top:8px}
+.add .hint.good{color:var(--ok)} .add .hint.err{color:var(--bad)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools .search{flex:1;min-width:200px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{min-height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:600;color:var(--muted)}
+.chip svg.i{width:15px;height:15px;vertical-align:-3px}
+.chip:hover{color:var(--text);background:var(--panel)}
+.chip[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.plbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.plbar div{flex:1 1 200px;min-width:0}
+.plbar b{font:700 18px/1.25 var(--display);display:block;overflow-wrap:anywhere}
+.plbar p{color:var(--muted)}
+#wholeBtn{margin-top:10px}
+#loader{position:fixed;left:-600px;top:0;width:200px;height:200px;pointer-events:none}
+.songs,.queue{list-style:none;margin:0;padding:0}
+.song{display:grid;grid-template-columns:36px minmax(0,1fr) 84px 62px auto;gap:10px;align-items:center;padding:7px 6px;border-top:1px solid #21425b;cursor:grab}
+.song:hover{background:var(--panel)}
+.song.match{background:#17424a}
+.song.on{box-shadow:inset 4px 0 var(--dc)}
+.song.dragged{opacity:.4}
+.song .t{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song .s{color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song .v{color:var(--muted);font-size:14px}
+.song .bpm{text-align:right;font-weight:700}
+.song .bpm small{font-weight:500;color:var(--muted)}
+.tag{color:var(--ok);font-weight:600} .tag.no{color:var(--bad)}
+.acts{display:flex;gap:6px}
+.acts .btn{min-height:38px;padding:0 11px}
+.acts .btn.icon{width:38px;padding:0}
+.acts .l{border-color:var(--left);color:var(--left);background:none}
+.acts .r{border-color:var(--right);color:var(--right);background:none}
+.acts .l:hover{background:var(--left);color:#1a1005} .acts .r:hover{background:var(--right);color:#1a1005}
+.star{background:none;border:0;width:36px;height:38px;cursor:pointer;color:#64889f;padding:0;display:grid;place-items:center}
+.star[aria-pressed=true]{color:var(--left)} .star[aria-pressed=true] svg{fill:currentColor}
+.none{padding:36px 12px;text-align:center;color:var(--muted);border-top:1px solid #21425b}
+.none .btn{margin-top:12px}
+.side{position:sticky;top:98px;background:var(--panel);border-radius:12px;padding:16px;max-height:calc(100vh - 114px);overflow:auto}
+.side.over{outline:3px solid var(--text)}
+.queue li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.queue .t,.queue .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.queue .t{font-weight:650}.queue .s{font-size:14px;color:var(--muted)}
+.queue .acts{gap:2px}
+.queue .btn{border:0;background:none;width:32px!important}
+.queue .btn:hover{background:var(--raised)}
+.side .empty{color:var(--muted)}
 
-    /* Auto-fade glow */
-    @keyframes fadeGlow {
-      0%, 100% { box-shadow: 0 0 12px rgba(6, 182, 212, 0.45); }
-      50% { box-shadow: 0 0 24px rgba(168, 85, 247, 0.85); }
-    }
-    .auto-fading {
-      animation: fadeGlow 0.9s ease-in-out infinite;
-    }
-  </style>
+/* Decks are often scrolled away while dragging, so targets follow the drag */
+.dropbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:14px 20px;background:#081621f2}
+.dragging .dropbar{display:grid}
+.dragging #toast{opacity:0}
+.dropbar div{height:84px;border-radius:12px;border:3px dashed var(--c);color:var(--c);display:grid;place-items:center;font:700 19px var(--display)}
+.dropbar div.over{background:var(--c);color:#1a1005}
+
+/* Dialogs and toast */
+dialog{border:0;border-radius:14px;background:var(--panel);color:var(--text);padding:22px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:#04101ac7}
+dialog h2{font:700 22px/1.2 var(--display);margin-bottom:14px}
+dialog .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dialog label{display:block;font-weight:600;font-size:14px}
+dialog label .field{margin-top:5px;font-weight:500;font-size:15px;width:100%}
+dialog .full{grid-column:1/-1}
+dialog .hint{font-size:14px;color:var(--muted);margin-top:5px;font-weight:500}
+dialog .hint.good{color:var(--ok)} dialog .hint.err{color:var(--bad)}
+dialog .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:20px}
+dialog .foot .left{margin-right:auto}
+.danger{color:var(--bad)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+.keys dt{text-align:right}.keys dd{margin:0;color:var(--muted)}
+kbd{font:600 14px var(--body);background:var(--field);border:1px solid var(--line);border-radius:5px;padding:2px 8px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);border-radius:10px;padding:10px 12px 10px 16px;font-weight:600;display:flex;gap:12px;align-items:center;z-index:50;max-width:calc(100vw - 24px);transition:opacity .16s,transform .16s;margin:0;border:0;inset-inline-end:auto}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast.err{background:var(--bad);color:#2b0a03}
+#toast button{border:0;background:var(--bg);color:var(--text);border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer}
+
+@media (max-width:1080px){
+  .lower{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;order:-1;max-height:320px}
+}
+@media (max-width:760px){
+  .wrap{padding:0 12px 80px}
+  .decks{grid-template-columns:minmax(0,1fr)}
+  .fader{margin-inline:-12px;padding:10px 12px;grid-template-columns:58px 1fr 58px;gap:8px}
+  .lvl{font-size:19px}.lvl small{font-size:13px}
+  .xf,.xf input::-webkit-slider-thumb,.xf input::-webkit-slider-runnable-track{height:50px}
+  .xf input::-moz-range-thumb,.xf input::-moz-range-track{height:50px}
+  .mixopts .master{margin-left:0;max-width:none;flex-basis:100%}
+  .song{grid-template-columns:36px minmax(0,1fr) auto;cursor:default;padding:10px 0}
+  .song .v{display:none}
+  .song .acts{grid-column:1/-1;padding-left:46px}
+  .song .acts .l,.song .acts .r{flex:1}
+  .top h1{flex-basis:100%}
+}
+@media (max-width:420px){.pad.set>.btn:first-child{padding-left:8px;font-size:14px}.pad .clr{width:26px}}
+@media (prefers-reduced-motion:reduce){.beat.on{animation:none;opacity:1}#toast{transition:none}}
+</style>
 </head>
-<body class="font-sans antialiased pb-44 md:pb-16 selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+<body>
+<svg hidden>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4.5v14H6zM13.5 5H18v14h-4.5z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M6 5v14M19 5.5v13L9 12z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9a4.5 4.5 0 0 1 0 6M18.7 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16.5 9.5l5 5M21.5 9.5l-5 5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h9M4 18h9M18 11v8M14 15h8"/></symbol>
+</svg>
 
-  <!-- Toast Notification (Never uses alert()) -->
-  <div id="toast" class="fixed top-16 right-4 left-4 sm:left-auto sm:top-auto sm:bottom-5 sm:right-5 z-50 transform -translate-y-6 sm:translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="bg-slate-900/95 border border-cyan-500/40 text-slate-100 px-4 py-3 rounded-xl shadow-2xl backdrop-blur-md flex items-center gap-2.5 text-sm font-medium">
-      <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
-      <span id="toastMsg">Ready</span>
-    </div>
-  </div>
-
-  <!-- Header -->
-  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#07090e]/90 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-200 to-purple-300 bg-clip-text text-transparent">
-            DJ Pushpa
-          </h1>
-          <p class="text-[11px] sm:text-xs text-slate-400">Mobile-Friendly YouTube DJ</p>
-        </div>
-      </div>
-
-      <!-- Header Utility Controls -->
-      <div class="flex items-center gap-2">
-        <span id="ytApiStatus" class="px-2.5 py-1.5 rounded-xl text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-          YT API: Loading
-        </span>
-        <button onclick="exportSet()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] sm:text-xs font-semibold text-slate-200 transition active:scale-95">
-          Export JSON
-        </button>
-        <label class="cursor-pointer min-h-[38px] px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] sm:text-xs font-semibold text-slate-200 flex items-center transition">
-          Import
-          <input type="file" accept=".json,application/json" class="hidden" onchange="importSet(event)" />
-        </label>
-      </div>
-    </div>
+<div class="wrap">
+  <header class="top">
+    <h1>VibeMix DJ</h1>
+    <span class="api" id="api" role="status"><i></i><span>Connecting to YouTube</span></span>
+    <button class="btn quiet" id="apiRetry" hidden>Try again</button>
+    <button class="btn quiet" id="exportBtn">Back up library</button>
+    <button class="btn quiet" id="importBtn">Restore</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <button class="btn quiet" id="helpBtn">Shortcuts</button>
   </header>
 
-  <!-- Origin Warning Banner (Shown automatically on file:// or content://) -->
-  <div id="originBanner" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pt-3">
-    <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3.5 sm:p-4 text-xs sm:text-sm text-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <div>
-        <strong class="font-bold text-amber-300">Local File Mode Detected (<span id="originProtocol">file:</span>)</strong>
-        <p class="text-amber-100/85 mt-0.5">
-          YouTube blocks embedded video playback when opened directly from phone/local storage. To play YouTube links smoothly, host this file over <span class="font-mono font-semibold">http://</span> or <span class="font-mono font-semibold">https://</span> (e.g., Netlify Drop, GitHub Pages, or <span class="font-mono">python -m http.server</span>).
-        </p>
-      </div>
-      <button onclick="document.getElementById('originBanner').classList.add('hidden')" class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-semibold text-amber-200">
-        Dismiss
-      </button>
+  <div class="notice" id="originNotice" hidden>
+    <div>
+      <strong>YouTube won't play while this page is opened as a file.</strong>
+      <p>It only allows videos on pages with a web address. To play on this computer:</p>
+      <ol>
+        <li>Open Terminal in the folder that holds this file and run <code>python3 -m http.server 8000</code></li>
+        <li>Open <code id="localUrl">http://localhost:8000/</code> in your browser.</li>
+      </ol>
+      <p style="margin-top:6px">Uploading the file to a host such as Netlify Drop or GitHub Pages works too. Back up your library first; saved songs stay with each address.</p>
     </div>
+    <button class="btn icon quiet" data-dismiss="originNotice" aria-label="Dismiss"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="notice" id="iosNotice" hidden>
+    <div><strong>iPhone and iPad can't mix two videos.</strong> <p>They play one video at a time and ignore volume changes from web pages. Use a computer or an Android phone for mixing.</p></div>
+    <button class="btn icon quiet" data-dismiss="iosNotice" aria-label="Dismiss"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-5 space-y-5">
+  <section class="decks" id="decks" aria-label="Decks"></section>
 
-    <!-- TWO SIDE-BY-SIDE PLAY SLOTS (Stacked on phones, side-by-side on tablets/desktops) -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-
-      <!-- LEFT SLOT -->
-      <div
-        id="slotLeft"
-        ondragover="handleDragOver(event, 'left')"
-        ondragleave="handleDragLeave(event, 'left')"
-        ondrop="handleDrop(event, 'left')"
-        class="rounded-2xl border border-cyan-500/30 bg-[#0f141f]/90 p-3.5 sm:p-4 shadow-xl space-y-3 transition-all"
-      >
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="leftBeatDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
-            <div class="min-w-0">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Left Slot</p>
-              <h2 id="leftTitle" class="text-sm sm:text-base font-bold text-white truncate">Drop a song or tap + Left</h2>
-              <p id="leftMeta" class="text-[11px] text-slate-400 truncate">—</p>
-            </div>
-          </div>
-          <span id="leftBpmBadge" class="shrink-0 px-2 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-[11px] font-mono font-bold text-cyan-300">— BPM</span>
-        </div>
-
-        <!-- YouTube Player Container -->
-        <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-[#07090e] border border-white/10">
-          <div id="ytPlayerLeft" class="w-full h-full"></div>
-
-          <!-- Empty State Overlay -->
-          <div id="leftEmptyOverlay" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-[#07090e]/95">
-            <p class="text-sm font-semibold text-slate-200">Left Slot Ready</p>
-            <p class="text-xs text-slate-400 mt-1">Drag any song here or tap <strong class="text-cyan-300">+ Left</strong> below</p>
-          </div>
-
-          <!-- Error Fallback Overlay -->
-          <div id="leftErrorOverlay" class="hidden absolute inset-0 flex-col items-center justify-center text-center p-4 bg-[#07090e]/95 gap-2">
-            <p class="text-sm font-bold text-rose-400">Embed Blocked or Unavailable</p>
-            <p id="leftErrorMsg" class="text-xs text-slate-300">This YouTube video does not allow embedding.</p>
-            <a id="leftFallbackLink" href="#" target="_blank" rel="noopener noreferrer" class="mt-1 px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-xs font-bold text-red-200 transition">
-              Find Embeddable Audio ↗
-            </a>
-          </div>
-        </div>
-
-        <!-- Left Slot Controls & Individual Volume -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3 pt-1">
-          <button onclick="togglePlay('left')" class="min-h-[42px] px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5">
-            <span id="leftPlayIcon">▶</span>
-            <span id="leftPlayText">Play</span>
-          </button>
-          <button onclick="jumpToCue('left')" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 font-semibold text-xs sm:text-sm transition" title="Jump to this track's Cue timestamp">
-            Cue <span id="leftCueLabel" class="font-mono">0:00</span>
-          </button>
-          <button onclick="restartSlot('left')" class="min-h-[42px] min-w-[42px] px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-semibold text-sm transition flex items-center justify-center" title="Restart from 0:00">
-            ↺
-          </button>
-          <div class="w-full sm:w-auto sm:flex-1 flex items-center gap-2.5 min-w-[140px] pt-1 sm:pt-0">
-            <span class="text-xs font-mono text-slate-400">Vol</span>
-            <input id="leftVolSlider" type="range" min="0" max="100" value="100" oninput="onIndividualVolChange('left', this.value)" class="vol-slider cyan flex-1" />
-            <span id="leftVolLabel" class="w-10 text-right text-xs font-mono font-bold text-cyan-300">100%</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- RIGHT SLOT -->
-      <div
-        id="slotRight"
-        ondragover="handleDragOver(event, 'right')"
-        ondragleave="handleDragLeave(event, 'right')"
-        ondrop="handleDrop(event, 'right')"
-        class="rounded-2xl border border-purple-500/30 bg-[#0f141f]/90 p-3.5 sm:p-4 shadow-xl space-y-3 transition-all"
-      >
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="rightBeatDot" class="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0"></span>
-            <div class="min-w-0">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-purple-400">Right Slot</p>
-              <h2 id="rightTitle" class="text-sm sm:text-base font-bold text-white truncate">Drop a song or tap + Right</h2>
-              <p id="rightMeta" class="text-[11px] text-slate-400 truncate">—</p>
-            </div>
-          </div>
-          <span id="rightBpmBadge" class="shrink-0 px-2 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 text-[11px] font-mono font-bold text-purple-300">— BPM</span>
-        </div>
-
-        <!-- YouTube Player Container -->
-        <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-[#07090e] border border-white/10">
-          <div id="ytPlayerRight" class="w-full h-full"></div>
-
-          <!-- Empty State Overlay -->
-          <div id="rightEmptyOverlay" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-[#07090e]/95">
-            <p class="text-sm font-semibold text-slate-200">Right Slot Ready</p>
-            <p class="text-xs text-slate-400 mt-1">Drag any song here or tap <strong class="text-purple-300">+ Right</strong> below</p>
-          </div>
-
-          <!-- Error Fallback Overlay -->
-          <div id="rightErrorOverlay" class="hidden absolute inset-0 flex-col items-center justify-center text-center p-4 bg-[#07090e]/95 gap-2">
-            <p class="text-sm font-bold text-rose-400">Embed Blocked or Unavailable</p>
-            <p id="rightErrorMsg" class="text-xs text-slate-300">This YouTube video does not allow embedding.</p>
-            <a id="rightFallbackLink" href="#" target="_blank" rel="noopener noreferrer" class="mt-1 px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-xs font-bold text-red-200 transition">
-              Find Embeddable Audio ↗
-            </a>
-          </div>
-        </div>
-
-        <!-- Right Slot Controls & Individual Volume -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3 pt-1">
-          <button onclick="togglePlay('right')" class="min-h-[42px] px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5">
-            <span id="rightPlayIcon">▶</span>
-            <span id="rightPlayText">Play</span>
-          </button>
-          <button onclick="jumpToCue('right')" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-200 font-semibold text-xs sm:text-sm transition" title="Jump to this track's Cue timestamp">
-            Cue <span id="rightCueLabel" class="font-mono">0:00</span>
-          </button>
-          <button onclick="restartSlot('right')" class="min-h-[42px] min-w-[42px] px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-semibold text-sm transition flex items-center justify-center" title="Restart from 0:00">
-            ↺
-          </button>
-          <div class="w-full sm:w-auto sm:flex-1 flex items-center gap-2.5 min-w-[140px] pt-1 sm:pt-0">
-            <span class="text-xs font-mono text-slate-400">Vol</span>
-            <input id="rightVolSlider" type="range" min="0" max="100" value="100" oninput="onIndividualVolChange('right', this.value)" class="vol-slider purple flex-1" />
-            <span id="rightVolLabel" class="w-10 text-right text-xs font-mono font-bold text-purple-300">100%</span>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- MIX SLIDER & AUTO-FADE CONTROL BAR (Sticky compact bottom bar on mobile) -->
-    <section class="fixed bottom-0 left-0 right-0 z-40 border-t border-white/15 bg-[#0b101b]/95 backdrop-blur-xl px-4 py-3 shadow-2xl md:static md:rounded-2xl md:border md:bg-[#0f141f]/90 md:p-5 md:shadow-xl">
-      <div class="max-w-3xl mx-auto space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-          <span id="mixLeftOut" class="text-cyan-300 font-bold">L: 100%</span>
-          <div class="flex items-center gap-2">
-            <button onclick="centerMix()" class="min-h-[38px] px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-sans font-semibold text-slate-100 transition active:scale-95" title="Shortcut: C">
-              50 / 50
-            </button>
-            <div class="flex items-center gap-1 rounded-full bg-slate-900 border border-white/15 p-0.5">
-              <button onclick="startAutoFade()" id="autoFadeBtn" class="min-h-[34px] px-3 py-1 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 hover:brightness-110 text-white text-[11px] font-sans font-bold transition active:scale-95">
-                Auto-Fade ⇄
-              </button>
-              <select id="autoFadeDuration" class="min-h-[34px] bg-transparent text-[11px] font-mono text-slate-200 px-1.5 py-0.5 focus:outline-none cursor-pointer">
-                <option value="4" class="bg-slate-900">4s</option>
-                <option value="8" class="bg-slate-900" selected>8s</option>
-                <option value="16" class="bg-slate-900">16s</option>
-              </select>
-            </div>
-          </div>
-          <span id="mixRightOut" class="text-purple-300 font-bold">R: 100%</span>
-        </div>
-
-        <input id="mixSlider" type="range" min="0" max="100" value="50" oninput="onMixChange(this.value)" class="mix-slider" />
-
-        <div class="hidden sm:flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500 px-1">
-          <span>Full Left</span>
-          <span class="font-mono normal-case text-slate-400">Keys: ← / → nudge mix • C center 50/50</span>
-          <span>Full Right</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- UNIFIED SONG LIST -->
-    <section class="rounded-2xl border border-white/10 bg-[#0f141f]/90 p-3.5 sm:p-6 shadow-xl space-y-4 sm:space-y-5">
-
-      <!-- ADD SONG BAR (16px font on inputs prevents iOS/Android auto-zoom) -->
-      <div class="rounded-xl border border-white/10 bg-[#07090e]/80 p-3.5 sm:p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center text-xs font-extrabold">+</span>
-            Add Song (YouTube or YouTube Music)
-          </h3>
-          <span id="addUrlValidation" class="text-[11px] font-mono text-slate-500">Paste URL or 11-char ID</span>
-        </div>
-
-        <form onsubmit="handleAddSong(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-          <input
-            id="addUrl"
-            type="text"
-            required
-            oninput="validateAddUrl()"
-            placeholder="youtube.com, music.youtube.com, youtu.be, /shorts/, /live/ or ID..."
-            class="sm:col-span-4 min-h-[42px] px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/60"
-          />
-          <input
-            id="addTitle"
-            type="text"
-            placeholder="Title (optional)"
-            class="sm:col-span-2 min-h-[42px] px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/60"
-          />
-          <input
-            id="addArtist"
-            type="text"
-            placeholder="Artist (optional)"
-            class="sm:col-span-2 min-h-[42px] px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/60"
-          />
-          <input
-            id="addBpm"
-            type="number"
-            min="60"
-            max="220"
-            placeholder="BPM"
-            class="sm:col-span-1 min-h-[42px] px-2.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 font-mono"
-          />
-          <input
-            id="addCue"
-            type="text"
-            placeholder="Cue 0:45"
-            class="sm:col-span-1 min-h-[42px] px-2.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 font-mono"
-          />
-          <select
-            id="addVibe"
-            class="sm:col-span-1 min-h-[42px] px-2 py-2 rounded-xl bg-slate-900 border border-white/10 text-base sm:text-xs text-slate-200 focus:outline-none focus:border-cyan-500/60"
-          >
-            <option value="House">House</option>
-            <option value="Techno">Techno</option>
-            <option value="Throwback">Throwback</option>
-            <option value="Psytrance">Psytrance</option>
-            <option value="Global">Global</option>
-          </select>
-          <button
-            type="submit"
-            class="sm:col-span-1 min-h-[44px] px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-500 hover:brightness-110 text-white font-bold text-sm transition active:scale-95"
-          >
-            Add
-          </button>
-        </form>
-      </div>
-
-      <!-- SEARCH & HORIZONTAL SCROLLABLE VIBE FILTER BAR -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div id="filterTabs" class="flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-1 -mx-1 px-1">
-          <button onclick="setFilter('All')" data-filter="All" class="filter-btn shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-950 transition">All</button>
-          <button onclick="setFilter('Throwback')" data-filter="Throwback" class="filter-btn shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 text-amber-300 border border-amber-500/20 hover:bg-amber-500/15 transition">Throwback</button>
-          <button onclick="setFilter('House')" data-filter="House" class="filter-btn shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 text-cyan-300 border border-cyan-500/20 hover:bg-cyan-500/15 transition">House</button>
-          <button onclick="setFilter('Techno')" data-filter="Techno" class="filter-btn shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/15 transition">Techno</button>
-          <button onclick="setFilter('Psytrance')" data-filter="Psytrance" class="filter-btn shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 text-fuchsia-300 border border-fuchsia-500/20 hover:bg-fuchsia-500/15 transition">Psytrance</button>
-          <button onclick="setFilter('Global')" data-filter="Global" class="filter-btn shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 text-emerald-300 border border-emerald-500/20 hover:bg-emerald-500/15 transition">Global</button>
-        </div>
-
-        <div class="relative w-full md:w-72">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z" />
-          </svg>
-          <input
-            id="searchInput"
-            type="text"
-            oninput="renderSongs()"
-            placeholder="Search song, artist, or BPM..."
-            class="w-full min-h-[42px] pl-9 pr-4 py-2 rounded-xl bg-[#07090e] border border-white/10 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
-          />
-        </div>
-      </div>
-
-      <!-- SONG LIST -->
-      <div id="songList" class="space-y-2.5 max-h-none md:max-h-[580px] md:overflow-y-auto md:pr-1"></div>
-    </section>
-
-  </main>
-
-  <!-- ATTACH / EDIT YOUTUBE LINK & CUE MODAL -->
-  <div id="ytModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-[#111622] border border-white/15 p-5 shadow-2xl space-y-4">
-      <div>
-        <h4 class="text-base font-bold text-white">Attach YouTube Link &amp; Cue Point</h4>
-        <p id="modalSongLabel" class="text-xs text-slate-400 mt-0.5">Song</p>
-      </div>
-
-      <div class="space-y-2">
-        <label class="block text-[11px] font-semibold text-slate-300">YouTube / YouTube Music URL or Video ID</label>
-        <input
-          id="modalUrlInput"
-          type="text"
-          oninput="updateModalPreview()"
-          placeholder="Paste youtube.com, music.youtube.com, youtu.be, or 11-char ID"
-          class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#07090e] border border-white/15 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
-        />
-        <p id="modalValidationText" class="text-[11px] font-mono text-slate-400">Waiting for link...</p>
-      </div>
-
-      <div class="space-y-1">
-        <label class="block text-[11px] font-semibold text-slate-300">Quick Cue Timestamp (optional, e.g. 0:45)</label>
-        <input
-          id="modalCueInput"
-          type="text"
-          placeholder="0:00"
-          class="w-36 min-h-[44px] px-3 py-2 rounded-xl bg-[#07090e] border border-white/15 text-base sm:text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
-        />
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <a id="modalSearchLink" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] flex items-center text-xs font-semibold text-red-400 hover:text-red-300 underline">
-          Search YT ↗
-        </a>
-        <div class="flex items-center gap-2">
-          <button onclick="closeYtModal()" class="min-h-[42px] px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-300 transition">Cancel</button>
-          <button onclick="saveYtModal()" class="min-h-[42px] px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-xs font-bold text-slate-950 transition">Save</button>
-        </div>
-      </div>
+  <section class="fader" aria-label="Crossfader">
+    <div class="lvl"><small>Left</small><span id="lvlL">100%</span></div>
+    <div class="xf">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="a" id="curveL"/><path class="b" id="curveR"/></svg>
+      <input type="range" id="mix" min="0" max="100" step="0.5" value="50" aria-label="Crossfader, left to right">
     </div>
+    <div class="lvl r"><small>Right</small><span id="lvlR">100%</span></div>
+  </section>
+
+  <section class="mixopts" aria-label="Mix controls">
+    <button class="btn solid" id="fadeBtn">Fade to right</button>
+    <label>over <select class="field" id="fadeDur"><option value="2">2 seconds</option><option value="4">4 seconds</option><option value="8" selected>8 seconds</option><option value="16">16 seconds</option><option value="30">30 seconds</option></select></label>
+    <button class="btn" id="centreBtn">Centre</button>
+    <label>Curve <select class="field" id="curve"><option value="overlap">Full overlap</option><option value="smooth">Smooth blend</option></select></label>
+    <button class="btn" id="autoBtn" aria-pressed="false">Auto-DJ</button>
+    <label class="master">Master <input type="range" id="master" min="0" max="100" value="100"><output id="masterOut">100%</output></label>
+    <p class="autotext" id="autoText" hidden></p>
+  </section>
+
+  <div class="lower">
+    <main>
+      <div class="lhead"><h2>Library</h2><p id="count"></p></div>
+      <form class="add" id="addForm">
+        <div class="line">
+          <label class="sr" for="addUrl">YouTube links</label>
+          <textarea class="field" id="addUrl" rows="1" placeholder="Paste song or playlist links"></textarea>
+          <button class="btn solid" id="addBtn">Add</button>
+        </div>
+        <p class="hint" id="addHint">Songs and playlists from YouTube or YouTube Music both work. Titles are filled in for you.</p>
+        <button type="button" class="btn" id="wholeBtn" hidden>Add the whole playlist instead</button>
+      </form>
+      <div class="chips" id="chips" role="group" aria-label="Filter songs"></div>
+      <div class="tools">
+        <input class="field search" id="search" type="search" placeholder="Search song, artist or BPM" aria-label="Search songs">
+        <select class="field" id="sort" aria-label="Sort songs">
+          <option value="match">Best match first</option><option value="list">Original order</option><option value="title">Title</option><option value="artist">Artist</option><option value="bpm">BPM, slow to fast</option><option value="new">Newest first</option>
+        </select>
+      </div>
+      <div class="plbar" id="plBar" hidden><div><b id="plName"></b><p id="plInfo"></p></div>
+        <button class="btn solid" id="plPlay">Play with Auto-DJ</button><button class="btn" id="plQueue">Add all to Up next</button><button class="btn quiet" id="plRefresh">Check for new songs</button><button class="btn quiet danger" id="plRemove">Remove</button></div>
+      <ul class="songs" id="songs"></ul>
+    </main>
+    <aside class="side" id="side" aria-label="Up next">
+      <div class="lhead"><h2>Up next</h2><button class="btn quiet" id="clearQ" style="margin-left:auto" hidden>Clear</button></div>
+      <ul class="queue" id="queue"></ul>
+      <p class="empty" id="qEmpty">Add songs with the queue button, or drag them here. When this is empty, Auto-DJ picks the closest match from your library.</p>
+    </aside>
   </div>
+</div>
 
-  <!-- Official YouTube IFrame Player API -->
-  <script src="https://www.youtube.com/iframe_api"></script>
+<div class="dropbar" aria-hidden="true"><div data-drop="left" style="--c:var(--left)">Left deck</div><div data-drop="side" style="--c:var(--text)">Up next</div><div data-drop="right" style="--c:var(--right)">Right deck</div></div>
 
-  <script>
-    const STORAGE_KEY = 'dj_pushpa_songs_v1';
+<dialog id="editDlg" aria-labelledby="editHead">
+  <form id="editForm" novalidate>
+    <h2 id="editHead">Edit song</h2>
+    <div class="g">
+      <label class="full">YouTube link<input class="field" id="eUrl" placeholder="Link or video ID" autocomplete="off"><span class="hint" id="eUrlHint" style="display:block"></span></label>
+      <label>Title<input class="field" id="eTitle"></label>
+      <label>Artist<input class="field" id="eArtist"></label>
+      <label>BPM<input class="field" id="eBpm" type="number" min="40" max="250" step="0.1" placeholder="Unknown"></label>
+      <label>Vibe<select class="field" id="eVibe"></select></label>
+      <label>Cue point<input class="field" id="eCue" placeholder="0:00"><span class="hint" style="display:block">Where the song starts</span></label>
+      <label>Mix out at<input class="field" id="eOut" placeholder="End of song"><span class="hint" style="display:block">Where Auto-DJ leaves it</span></label>
+    </div>
+    <p class="hint err" id="eErr" role="alert"></p>
+    <div class="foot">
+      <button type="button" class="btn quiet danger left" id="eDelete">Delete song</button>
+      <a class="btn quiet" id="eSearch" target="_blank" rel="noopener">Search YouTube</a>
+      <button type="button" class="btn quiet" data-close>Cancel</button>
+      <button class="btn solid" id="eSave">Save</button>
+    </div>
+  </form>
+</dialog>
 
-    // Default 34-track library
-    const DEFAULT_SONGS = [
-      // Throwbacks & Classics
-      { id: 1, title: 'Brazil', artist: 'Vengaboys', bpm: 138, vibe: 'Throwback', ytId: '', cue: 0 },
-      { id: 2, title: 'Boom Boom', artist: 'Vengaboys', bpm: 138, vibe: 'Throwback', ytId: '', cue: 0 },
-      { id: 3, title: 'Axel F', artist: 'Crazy Frog', bpm: 138, vibe: 'Throwback', ytId: '', cue: 0 },
-      { id: 4, title: 'Papi Chulo', artist: 'Lorna', bpm: 112, vibe: 'Throwback', ytId: '', cue: 0 },
-      { id: 5, title: 'Danza Kuduro', artist: 'Daddy Yankee', bpm: 130, vibe: 'Throwback', ytId: '', cue: 0 },
-      { id: 6, title: 'Riba Riba Track (Bonus)', artist: 'Classic Dance', bpm: 132, vibe: 'Throwback', ytId: '', cue: 0 },
-      { id: 7, title: 'Safe & Sound', artist: 'Capital Cities', bpm: 118, vibe: 'Throwback', ytId: '', cue: 0 },
-      { id: 8, title: 'Toca Toca', artist: 'Project feat. Toca Toca', bpm: 128, vibe: 'Throwback', ytId: '', cue: 0 },
+<dialog id="importDlg" aria-labelledby="impHead">
+  <h2 id="impHead">Restore library</h2>
+  <p id="impText"></p>
+  <div class="foot"><button class="btn quiet left" data-close>Cancel</button><button class="btn" id="impReplace">Replace my library</button><button class="btn solid" id="impMerge">Add to my library</button></div>
+</dialog>
 
-      // House, Melodic Techno & Electronic
-      { id: 9, title: 'Ten', artist: 'Fred Again', bpm: 130, vibe: 'House', ytId: '', cue: 0 },
-      { id: 10, title: 'Solana', artist: 'Alex LeMirage', bpm: 124, vibe: 'House', ytId: '', cue: 0 },
-      { id: 11, title: 'Go Back', artist: 'John Summit', bpm: 130, vibe: 'House', ytId: '', cue: 0 },
-      { id: 12, title: 'Aria', artist: 'Argy & Omnya', bpm: 124, vibe: 'Techno', ytId: '', cue: 0 },
-      { id: 13, title: 'Faust', artist: 'Argy & Son of Son', bpm: 126, vibe: 'Techno', ytId: '', cue: 0 },
-      { id: 14, title: 'Murda', artist: 'Argy & 7 Skies', bpm: 128, vibe: 'Techno', ytId: '', cue: 0 },
-      { id: 15, title: 'Moving to the Sun', artist: 'UTEV', bpm: 124, vibe: 'House', ytId: '', cue: 0 },
-      { id: 16, title: 'Often (Kygo Remix)', artist: 'Kygo', bpm: 106, vibe: 'House', ytId: '', cue: 0 },
-      { id: 17, title: 'Nights With You', artist: 'Matroda, Sudakov', bpm: 126, vibe: 'House', ytId: '', cue: 0 },
-      { id: 18, title: 'Free Your Mind', artist: 'Prospa, Cloonee, Sybil', bpm: 129, vibe: 'House', ytId: '', cue: 0 },
-      { id: 19, title: 'In The Name Of Love', artist: 'EQRIC, Noreal, Muffin', bpm: 126, vibe: 'House', ytId: '', cue: 0 },
-      { id: 20, title: 'How To Save A Life', artist: 'Timmy Trumpet, loafers, The High', bpm: 128, vibe: 'House', ytId: '', cue: 0 },
-      { id: 21, title: 'Hi Hello', artist: 'R3HAB & Korolova', bpm: 126, vibe: 'Techno', ytId: '', cue: 0 },
-      { id: 22, title: 'Breathe', artist: 'Jax Jones ft. Ina Wroldsen', bpm: 126, vibe: 'House', ytId: '', cue: 0 },
-      { id: 23, title: 'New Gold (Dom Dolla Remix)', artist: 'Gorillaz', bpm: 128, vibe: 'House', ytId: '', cue: 0 },
-      { id: 24, title: 'Mumbai Power', artist: 'Skrillex', bpm: 150, vibe: 'Techno', ytId: '', cue: 0 },
-      { id: 25, title: 'Maroon', artist: 'ZERRID', bpm: 125, vibe: 'Techno', ytId: '', cue: 0 },
+<dialog id="helpDlg" aria-labelledby="helpHead">
+  <h2 id="helpHead">Keyboard shortcuts</h2>
+  <dl class="keys">
+    <dt><kbd>Q</kbd> <kbd>P</kbd></dt><dd>Play or pause left, right</dd>
+    <dt><kbd>W</kbd> <kbd>O</kbd></dt><dd>Jump to cue on left, right</dd>
+    <dt><kbd>1</kbd> to <kbd>4</kbd></dt><dd>Left hot cues</dd>
+    <dt><kbd>7</kbd> to <kbd>0</kbd></dt><dd>Right hot cues</dd>
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move the crossfader</dd>
+    <dt><kbd>C</kbd></dt><dd>Centre the crossfader</dd>
+    <dt><kbd>F</kbd></dt><dd>Start or stop a fade</dd>
+    <dt><kbd>D</kbd></dt><dd>Auto-DJ on or off</dd>
+    <dt><kbd>/</kbd></dt><dd>Search your library</dd>
+  </dl>
+  <p class="hint">YouTube changes speed in 5% steps, so Sync gets two songs close rather than exact. It can't line the beats up for you.</p>
+  <div class="foot"><button class="btn solid" data-close>Close</button></div>
+</dialog>
 
-      // Psytrance & Global Vibes
-      { id: 26, title: 'Sun Is Coming', artist: 'Sajanka', bpm: 138, vibe: 'Psytrance', ytId: '', cue: 0 },
-      { id: 27, title: 'Avada Kadabra!', artist: 'Belik Boom', bpm: 138, vibe: 'Psytrance', ytId: '', cue: 0 },
-      { id: 28, title: 'Ganesha', artist: 'Henrique Camacho', bpm: 142, vibe: 'Psytrance', ytId: '', cue: 0 },
-      { id: 29, title: 'Jina Jina', artist: 'Zafir & AFRONOM', bpm: 122, vibe: 'Global', ytId: '', cue: 0 },
-      { id: 30, title: 'Oya Nami', artist: 'Ema Feud', bpm: 120, vibe: 'Global', ytId: '', cue: 0 },
-      { id: 31, title: 'Jamaican (Bam Bam)', artist: 'Classic Global', bpm: 126, vibe: 'Global', ytId: '', cue: 0 },
-      { id: 32, title: 'Yeh Duniya', artist: 'Curtain Blue', bpm: 120, vibe: 'Global', ytId: '', cue: 0 },
-      { id: 33, title: 'CHAMBA', artist: 'DJ Odin', bpm: 130, vibe: 'Global', ytId: '', cue: 0 },
-      { id: 34, title: 'Teri Vibe (Hindi)', artist: 'Prafful Naudiyal', bpm: 118, vibe: 'Global', ytId: '', cue: 0 },
-    ];
+<div id="loader" aria-hidden="true" inert></div>
+<div id="toast" role="status" aria-live="polite"><span></span><button hidden>Undo</button></div>
 
-    let songs = loadSongs();
-    let currentFilter = 'All';
-    let modalEditingSongId = null;
-    let draggedSongId = null;
-    let mixValue = 50; // 0 = full left, 50 = both 100%, 100 = full right
-    let autoFadeTimer = null;
+<script>
+'use strict';
+/* ---------- Starter library: first ID plays, the rest are backups if it gets blocked ---------- */
+const DEFAULTS = [
+  [1,'To Brazil!','Vengaboys',128,'Throwback','UQ6LGrr8iEg PMQLDunHnkU'],
+  [2,'Boom, Boom, Boom, Boom!!','Vengaboys',138,'Throwback','llyiQ4I-mcQ Prv3wl3X9O4'],
+  [3,'Axel F','Crazy Frog',138,'Throwback','k85mRPqvMbE Y8d86tUxNf8'],
+  [4,'Papi Chulo','Lorna',105,'Throwback','kVsYckNXYqM ZX44aKe-TTw'],
+  [5,'Danza Kuduro','Don Omar ft. Lucenzo',130,'Throwback','7zp1TbLFPp8 71sqkgaUncI'],
+  [6,'Riba Riba Track','Bonus Track',120,'Throwback',''],
+  [7,'Safe & Sound','Capital Cities',118,'Throwback','rWZr2F0qohA SAYgWRWWxoE 47dtFZ8CFo8'],
+  [8,'Toca Toca','Fly Project',128,'Throwback','L5GwTfI_PD8 M1F16S31RsA'],
+  [9,'Ten','Fred again.. & Jozzy',134,'House','x4RXNO9oaS0 fDlHcMVzUJA'],
+  [10,'Solana','Alex LeMirage',124,'House','MFw8H6_Qg6A 7Bo4D_864pE'],
+  [11,'Go Back','John Summit & Sub Focus',128,'House','o9Bgl8HUFZA'],
+  [12,'Aria','Argy & Omnya',126,'Techno','WHHmiWUqIZA QZk3WKJc1ME'],
+  [13,'Faust','Argy & Son of Son',126,'Techno','IHL_bl_8lpE l3Xv6zYrkC4'],
+  [14,'Murda','Argy & 7 Skies',128,'Techno','n1_X-GkwkC8 hUyIHwHNpWQ'],
+  [15,'Moving to the Sun','UTEV',122,'House','vWYvsTs-1zE RHAiJHpfnas'],
+  [16,'Often (Kygo Remix)','The Weeknd',102,'House','qsDfFE2i0Ws QhhxIMg2ulI'],
+  [17,'Nights With You','Matroda & Sudakov',126,'House','dL6zo9PGMZQ 3H4CtTyDWpQ'],
+  [18,'Free Your Mind','Prospa, Cloonee, Sybil',128,'House','gJYjbDnyx-o 3AA3i50M1Ec'],
+  [19,'In The Name Of Love','EQRIC, Noreal, Muffin',126,'House','MkviFqM-ZgU yL-Z7OTfUEM'],
+  [20,'How To Save A Life','Timmy Trumpet, loafers, The High',130,'House','ts68UjOzSUM vD6JvEoAlww'],
+  [21,'Hi Hello','R3HAB & Korolova',126,'Techno','kSDaN52-FN8 6WcDLorzIDw'],
+  [22,'Breathe','Jax Jones ft. Ina Wroldsen',126,'House','uGhKqb2Ow3E K6sTNztQ0PY'],
+  [23,'New Gold (Dom Dolla Remix)','Gorillaz',127,'House','BONNm0F7Tto tx83HU7t_0E'],
+  [24,'Mumbai Power','Skrillex',150,'House','2dYFJdQf7rs 6lJjotvT4FQ'],
+  [25,'Maroon','ZERRID',125,'House','43seIIse3xo N5dZcvE08fA'],
+  [26,'Sun Is Coming','Sajanka',140,'Psytrance','ezu15x0FJZY'],
+  [27,'Avada Kadabra!','Belik Boom',138,'Psytrance','WixYoRTwqrU IXIUPyda_Eo'],
+  [28,'Ganesha','Henrique Camacho',140,'Psytrance','5_aRabyNpT8'],
+  [29,'Jina Jina','Zafrir & AFRONOM',124,'Global','IF9PaPOihXo oUd_3bZyf_k'],
+  [30,'Oya Nami','Ema Feud',122,'Global','aBV_LDsl3tc'],
+  [31,'Jamaican (Bam Bam)','HUGEL x SOLTO',128,'Global','hghqd1eBTYQ 3qCwniQcVAc'],
+  [32,'Yeh Duniya','Curtain Blue',120,'Global','SuqdFNp4xuc 8DH1HkcHOrw'],
+  [33,'CHAMBA','DJ Odin',126,'Global','2gx0hTiAbkk'],
+  [34,'Teri Vibe (Hindi)','Prafful Naudiyal',115,'Global','GUrvTpm_--s'],
+];
+/* What the first version of this page called these songs, so saved libraries can be corrected once. */
+const OLD = {1:['Brazil'],2:['Boom Boom'],5:['Danza Kuduro','Daddy Yankee'],8:['Toca Toca','Project feat. Toca Toca'],9:['Ten','Fred Again'],11:['Go Back','John Summit'],16:['Often (Kygo Remix)','Kygo'],29:['Jina Jina','Zafir & AFRONOM'],31:['Jamaican (Bam Bam)','Global Vibe']};
+const BASE_VIBES = ['Throwback','House','Techno','Psytrance','Global'];
+const SONGS_KEY = 'vibemix_dj_v2_songs', SET_KEY = 'vibemix_dj_v3_settings';
 
-    const slots = {
-      left: { player: null, isReady: false, pendingLoad: null, song: null, indVol: 100, isPlaying: false },
-      right: { player: null, isReady: false, pendingLoad: null, song: null, indVol: 100, isPlaying: false },
-    };
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const icon = (n, f) => `<svg class="i${f ? ' f' : ''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const other = s => s === 'left' ? 'right' : 'left';
+const Name = s => s === 'left' ? 'Left' : 'Right';
+const isId = s => /^[\w-]{11}$/.test(s);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+function fmt(sec){
+  const s = Math.max(0, Math.floor(sec || 0)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
+}
+/* "0:45", "45", "1:02:03", "1m30s" -> seconds; '' -> 0; anything else -> null */
+function parseTime(v){
+  const s = String(v ?? '').trim().toLowerCase();
+  if (!s) return 0;
+  if (/^\d+(\.\d+)?$/.test(s)) return Math.floor(+s);
+  if (/^\d+(:\d{1,2}){1,2}$/.test(s)) return s.split(':').reduce((a, p) => a * 60 + +p, 0);
+  const m = s.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
+  return m && (m[1] || m[2] || m[3]) ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : null;
+}
+function parseLink(input){
+  const raw = String(input || '').trim();
+  if (isId(raw)) return {id: raw, t: 0};
+  try {
+    const u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw);
+    const host = u.hostname.toLowerCase().replace(/^(www|m)\./, '');
+    let id = '';
+    if (host === 'youtu.be') id = u.pathname.split('/')[1] || '';
+    else if (/(^|\.)youtube(-nocookie)?\.com$/.test(host)) id = u.searchParams.get('v') || (u.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/]+)/) || [])[1] || '';
+    else return null;
+    let list = u.searchParams.get('list') || (u.pathname.match(/^\/browse\/VL([\w-]+)/) || [])[1] || '';
+    if (!/^[\w-]{2,80}$/.test(list)) list = '';
+    if (isId(id)) return {id, list, t: parseTime(u.searchParams.get('t') || u.searchParams.get('start')) || 0};
+    return list ? {list} : null;
+  } catch { return null; }
+}
+const searchUrl = s => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${s.artist} ${s.title} audio`);
 
-    const VIBE_BADGE = {
-      Throwback: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-      House: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
-      Techno: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-      Psytrance: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30',
-      Global: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-    };
+let toastTimer;
+function toast(msg, {err = false, undo = null} = {}){
+  const t = $('toast'), b = t.querySelector('button');
+  t.querySelector('span').textContent = msg;
+  t.classList.toggle('err', err);
+  b.hidden = !undo;
+  b.onclick = () => { t.classList.remove('show'); undo && undo(); };
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), undo ? 7000 : 3200);
+}
 
-    // Detect file:// or content:// origin
-    function checkOrigin() {
-      const proto = window.location.protocol;
-      if (proto === 'file:' || proto === 'content:') {
-        document.getElementById('originProtocol').textContent = proto;
-        document.getElementById('originBanner').classList.remove('hidden');
-      }
-    }
+/* ---------- Library ---------- */
+let lastId = 0;
+const newId = () => (lastId = Math.max(Date.now(), lastId + 1));
+function cleanSong(r, used){
+  if (!r || typeof r !== 'object') return null;
+  const str = (v, n) => typeof v === 'string' || typeof v === 'number' ? String(v).trim().slice(0, n) : '';
+  const time = v => { const n = typeof v === 'number' ? v : parseTime(v); return Number.isFinite(n) && n > 0 ? n : 0; };
+  const link = parseLink(r.ytId || r.url || ''), title = str(r.title, 200);
+  if (!title && !link?.id) return null;
+  let id = Number(r.id);
+  if (!Number.isSafeInteger(id) || id <= 0 || used.has(id)) id = newId();
+  used.add(id);
+  const bpm = Number(r.bpm);
+  return {
+    id, title: title || `Video ${link.id}`, artist: str(r.artist, 200),
+    bpm: bpm >= 40 && bpm <= 250 ? Math.round(bpm * 10) / 10 : null,
+    vibe: str(r.vibe, 30) || 'House', ytId: link?.id || '',
+    alts: Array.isArray(r.alts) ? r.alts.filter(a => typeof a === 'string' && isId(a)).slice(0, 5) : [],
+    cue: time(r.cue), out: time(r.out),
+    hot: [0,1,2,3].map(i => Number.isFinite(r.hot?.[i]) && r.hot[i] >= 0 ? r.hot[i] : null),
+    fav: r.fav === true, from: str(r.from, 80)
+  };
+}
+const cleanList = a => { const used = new Set(); return a.map(s => cleanSong(s, used)).filter(Boolean); };
+const makeDefault = ([id, title, artist, bpm, vibe, ids]) => { const [ytId = '', ...alts] = ids.split(' ').filter(Boolean); return {id, title, artist, bpm, vibe, ytId, alts}; };
 
-    function loadSongs() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch (e) {
-        console.warn('Could not read localStorage:', e);
-      }
-      return DEFAULT_SONGS.map(s => ({ ...s }));
-    }
+const settings = Object.assign({queue: [], fade: 8, curve: 'overlap', master: 100, sort: 'match', seeded: false, playlists: []}, store.get(SET_KEY) || {});
+let songs = (() => {
+  const saved = store.get(SONGS_KEY);
+  if (!Array.isArray(saved) || !saved.length) return cleanList(DEFAULTS.map(makeDefault));
+  const list = cleanList(saved);
+  if (!settings.seeded) for (const row of DEFAULTS) {
+    const d = makeDefault(row), s = list.find(x => x.id === d.id);
+    const was = OLD[d.id] || [];
+    if (!s || (s.title !== d.title && s.title !== was[0])) continue;
+    s.title = d.title;
+    if (was[1] && s.artist === was[1]) s.artist = d.artist;
+    if (!s.ytId) { s.ytId = d.ytId; s.alts = d.alts; }
+  }
+  return list;
+})();
+settings.seeded = true;
+const byId = id => songs.find(s => s.id === id);
+let queue = (Array.isArray(settings.queue) ? settings.queue : []).filter(id => byId(id)?.ytId);
+/* A playlist keeps its YouTube ID, name and song order; the songs themselves live in the library. */
+const cleanPlaylists = a => (Array.isArray(a) ? a : []).filter(p => p && /^[\w-]{2,80}$/.test(p.id) && Array.isArray(p.ids))
+  .map(p => ({id: p.id, name: String(p.name || 'Playlist').slice(0, 120), ids: p.ids.filter(Number.isSafeInteger)}));
+let playlists = cleanPlaylists(settings.playlists);
+const listSongs = p => p.ids.map(byId).filter(Boolean);
+let warned = false;
+function save(){
+  settings.queue = queue; settings.playlists = playlists;
+  const ok = store.set(SONGS_KEY, songs) && store.set(SET_KEY, settings);
+  if (!ok && !warned) { warned = true; toast("This browser isn't saving changes. Back up your library before you close the page.", {err: true}); }
+}
 
-    function saveSongs() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
-      } catch (e) {
-        console.warn('Could not save localStorage:', e);
-      }
-    }
+/* ---------- Decks ---------- */
+const deck = {};
+const played = new Set();
+let anchorId = null;
+for (const side of ['left', 'right']) {
+  deck[side] = {side, song: null, vol: 100, mute: false, rate: 1, ready: false, player: null, state: -1, playing: false, fresh: false,
+    error: false, tried: [], wantPlay: false, pending: null, t: 0, dur: 0, seeking: false, startedAt: 0, taps: [], fadeStopped: false, watch: 0};
+  const el = document.createElement('article');
+  el.className = 'deck ' + side; el.id = side; el.setAttribute('aria-label', Name(side) + ' deck');
+  el.innerHTML = `
+    <div class="dhead"><span class="beat" data-r="beat"></span>
+      <div class="dname"><h2 data-r="title">${Name(side)} deck</h2><p data-r="meta">No song loaded</p></div>
+      <div class="dbpm" data-r="bpmBox" hidden><b data-r="bpm"></b><span data-r="status"></span></div></div>
+    <div class="screen"><div class="yt" id="yt-${side}"></div>
+      <div class="cover" data-r="empty"><strong>Load a song on the ${side}</strong><p>Drag one here from your library, or press ${Name(side)} beside it.</p></div>
+      <div class="cover" data-r="err" hidden role="alert"><strong data-r="errHead"></strong><p data-r="errText"></p><div class="row"><button class="btn" data-a="relink">Change link</button><a class="btn" data-r="errLink" target="_blank" rel="noopener">Search YouTube</a></div></div>
+      <div class="shield">Drop to play on the ${side}</div></div>
+    <div class="seek"><span data-r="now">0:00</span><div class="track"><span data-r="marks"></span><input type="range" data-r="seek" min="0" max="1000" value="0" disabled aria-label="${Name(side)} song position"></div><span data-r="left">0:00</span></div>
+    <div class="ctl">
+      <button class="btn play" data-a="play" data-need><span data-r="playIcon" style="display:flex">${icon('play', 1)}</span><span data-r="playText">Play</span></button>
+      <button class="btn" data-a="cue" data-need title="Jump to the cue point">Cue <span data-r="cue">0:00</span></button>
+      <button class="btn quiet" data-a="setcue" data-need title="Make the current position the cue point">Set cue here</button>
+      <button class="btn icon quiet" data-a="restart" data-need aria-label="Back to the start" title="Back to the start">${icon('back')}</button>
+      <button class="btn icon quiet" data-a="eject" data-need aria-label="Unload song" title="Unload song" style="margin-left:auto">${icon('x')}</button>
+    </div>
+    <div class="pads" data-r="pads"></div>
+    <div class="ctl">
+      <div class="grp"><button class="btn icon" data-a="slower" data-need aria-label="Slower by 5%">−</button><output data-r="rate" title="Tempo">100%</output><button class="btn icon" data-a="faster" data-need aria-label="Faster by 5%">+</button>
+        <button class="btn" data-a="sync" data-need title="Match the other deck's tempo">Sync</button><button class="btn quiet" data-a="tap" data-need title="Tap along to the beat to set the BPM">Tap BPM</button></div>
+      <div class="vol"><button class="btn icon quiet" data-a="mute" aria-label="Mute ${side}" aria-pressed="false" data-r="mute">${icon('vol')}</button><input type="range" data-r="vol" min="0" max="100" value="100" aria-label="${Name(side)} volume"><output data-r="volOut">100%</output></div>
+    </div>`;
+  $('decks').append(el);
+  const d = deck[side];
+  d.el = el; d.r = {};
+  el.querySelectorAll('[data-r]').forEach(n => d.r[n.dataset.r] = n);
+}
+const setFill = i => i.style.setProperty('--p', (i.value - i.min) / (i.max - i.min) * 100 + '%');
+const effBpm = d => d.song?.bpm ? d.song.bpm * d.rate : null;
+const show1 = n => String(Math.round(n * 10) / 10);
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      document.getElementById('toastMsg').textContent = msg;
-      el.classList.remove('opacity-0', '-translate-y-6', 'sm:translate-y-20');
-      el.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => {
-        el.classList.add('opacity-0', '-translate-y-6', 'sm:translate-y-20');
-        el.classList.remove('opacity-100', 'translate-y-0');
-      }, 2600);
-    }
+function drawDeck(side){
+  const d = deck[side], r = d.r, s = d.song;
+  r.title.textContent = s ? s.title : Name(side) + ' deck';
+  r.title.title = s ? s.title : '';
+  r.meta.textContent = s ? [s.artist, s.vibe].filter(Boolean).join(', ') : 'No song loaded';
+  r.bpmBox.hidden = !s;
+  const b = effBpm(d);
+  r.bpm.textContent = b ? show1(b) : '?';
+  r.status.textContent = d.error ? "Can't play" : d.pending ? 'Waiting' : d.playing ? 'BPM, playing' : d.state === 3 || d.wantPlay ? 'Loading' : d.state === 0 ? 'Finished' : 'BPM, ready';
+  r.beat.classList.toggle('on', d.playing && !!b);
+  if (b) r.beat.style.setProperty('--beat', (60 / b).toFixed(3) + 's');
+  r.empty.hidden = !!s;
+  r.err.hidden = !d.error;
+  r.playIcon.innerHTML = icon(d.playing ? 'pause' : 'play', 1);
+  r.playText.textContent = d.playing ? 'Pause' : 'Play';
+  r.cue.textContent = fmt(s?.cue);
+  r.rate.textContent = Math.round(d.rate * 100) + '%';
+  d.el.querySelectorAll('[data-need]').forEach(b => b.disabled = !s);
+  r.seek.disabled = !s;
+  const keys = side === 'left' ? '1234' : '7890';
+  const focused = document.activeElement?.closest?.('.pad') && d.el.contains(document.activeElement) ? document.activeElement.dataset.i : null;
+  r.pads.innerHTML = [0,1,2,3].map(i => {
+    const h = s?.hot[i];
+    return h == null
+      ? `<div class="pad"><button class="btn" data-a="hot" data-i="${i}" ${s ? '' : 'disabled'} title="Save this moment. Key ${keys[i]}">Hot ${i + 1}</button></div>`
+      : `<div class="pad set"><button class="btn" data-a="hot" data-i="${i}" title="Jump here. Key ${keys[i]}">${fmt(h)}</button><button class="clr" data-a="unhot" data-i="${i}" aria-label="Clear hot cue ${i + 1}">×</button></div>`;
+  }).join('');
+  if (focused != null) r.pads.querySelector(`[data-a=hot][data-i="${focused}"]`)?.focus();
+  drawTime(side, true);
+}
+function drawTime(side, marks){
+  const d = deck[side], r = d.r, s = d.song;
+  if (!d.seeking) {
+    r.now.textContent = fmt(d.t);
+    r.left.textContent = d.dur ? '-' + fmt(d.dur - d.t) : '0:00';
+    r.seek.value = d.dur ? d.t / d.dur * 1000 : 0;
+    setFill(r.seek);
+  }
+  r.seek.setAttribute('aria-valuetext', `${fmt(d.t)} of ${fmt(d.dur)}`);
+  if (marks || d.markDur !== d.dur) {
+    d.markDur = d.dur;
+    const m = (t, c) => t != null && d.dur && t <= d.dur ? `<i class="mark ${c}" style="left:calc(9px + (100% - 18px) * ${t / d.dur})"></i>` : '';
+    r.marks.innerHTML = s ? (s.cue ? m(s.cue, '') : '') + (s.out ? m(s.out, 'out') : '') + s.hot.map(h => m(h, 'hot')).join('') : '';
+  }
+}
+const call = (d, fn, ...a) => { try { return d.ready && d.player && typeof d.player[fn] === 'function' ? d.player[fn](...a) : undefined; } catch (e) { console.warn(fn, e); } };
 
-    // Robust YouTube / YouTube Music URL & Video ID parser
-    function extractYouTubeId(input) {
-      if (!input) return null;
-      const trimmed = input.trim();
-      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+/* play: true, false, or undefined = play only when the other deck is silent */
+function loadDeck(side, song, {play, quiet = false, id = null} = {}){
+  const d = deck[side];
+  if (!song.ytId) { openEdit(song, side); return false; }
+  if (!id && fade) stopFade(true);
+  if (play === undefined) play = !deck[other(side)].playing && !deck[other(side)].wantPlay;
+  if (!id) { d.tried = []; d.rate = 1; }
+  id = id || song.ytId;
+  d.tried.push(id);
+  Object.assign(d, {song, videoId: id, error: false, playing: false, fresh: true, state: -1, t: song.cue, dur: 0, taps: [], fadeStopped: false});
+  anchorId = song.id;
+  if (d.ready) startLoad(side, play); else { d.pending = {play}; d.wantPlay = false; }
+  if (play && !fade && gains()[side] < .5) setMix(side === 'left' ? 0 : 100);
+  drawDeck(side); renderSongs(); drawFadeBtn();
+  if (!quiet) toast(d.pending ? `${song.title} will load when YouTube connects` : play ? `Playing ${song.title} on the ${side}` : `${song.title} is ready on the ${side}`);
+  return true;
+}
+function startLoad(side, play){
+  const d = deck[side];
+  d.pending = null;
+  call(d, play ? 'loadVideoById' : 'cueVideoById', {videoId: d.videoId, startSeconds: d.song.cue || 0});
+  applyVolumes();
+  if (play) expectPlay(side);
+}
+function expectPlay(side){
+  const d = deck[side];
+  d.wantPlay = true;
+  clearTimeout(d.watch);
+  d.watch = setTimeout(() => {
+    if (!d.wantPlay || d.error) return;
+    d.wantPlay = false; drawDeck(side);
+    toast(`${Name(side)} deck hasn't started. Press play on the video itself.`, {err: true});
+  }, 12000);
+}
+function play(side){
+  const d = deck[side];
+  if (!d.song) return toast(`Load a song on the ${side} first`, {err: true});
+  if (d.error) return loadDeck(side, d.song, {play: true});
+  if (!d.ready) { d.pending = {play: true}; return; }
+  if (d.state === 0) call(d, 'seekTo', d.song.cue || 0, true);
+  call(d, 'playVideo'); expectPlay(side); drawDeck(side);
+}
+function pause(side){ const d = deck[side]; d.wantPlay = false; if (d.pending) d.pending.play = false; call(d, 'pauseVideo'); }
+const toggle = side => deck[side].playing || deck[side].wantPlay ? pause(side) : play(side);
+function seek(side, t, start){
+  const d = deck[side];
+  if (!d.song || !d.ready) return;
+  d.t = t;
+  call(d, 'seekTo', t, true);
+  if (start && !d.playing) play(side);
+  drawTime(side);
+}
+function eject(side){
+  const d = deck[side];
+  if (fade) stopFade(true);
+  clearTimeout(d.watch);
+  call(d, 'stopVideo');
+  Object.assign(d, {song: null, videoId: null, playing: false, wantPlay: false, pending: null, error: false, fresh: false, state: -1, t: 0, dur: 0, rate: 1});
+  if (!deck[other(side)].song) anchorId = null; else anchorId = deck[other(side)].song.id;
+  drawDeck(side); renderSongs(); drawFadeBtn(); wake();
+}
+function setRate(side, v){
+  const d = deck[side];
+  d.rate = clamp(Math.round(v * 20) / 20, .5, 1.5);
+  d.rateAt = Date.now();
+  call(d, 'setPlaybackRate', d.rate);
+  drawDeck(side); renderSongs();
+}
+/* Ratio that brings `from` to `to`, treating half and double time as the same groove. */
+const tempoRatio = (from, to) => [.5, 1, 2].map(m => to * m / from).sort((a, b) => Math.abs(Math.log(a)) - Math.abs(Math.log(b)))[0];
+function sync(side){
+  const d = deck[side], o = deck[other(side)], target = effBpm(o);
+  if (!target) return toast(o.song ? `Set a BPM for ${o.song.title} first` : 'Load a song on the other deck first', {err: true});
+  if (!d.song.bpm) return toast('Tap the BPM of this song first', {err: true});
+  const ratio = tempoRatio(d.song.bpm, target);
+  if (ratio < .8 || ratio > 1.2) return toast(`${show1(d.song.bpm)} and ${show1(target)} BPM are too far apart to sync`, {err: true});
+  setRate(side, ratio);
+  const off = Math.abs(d.song.bpm * d.rate - d.song.bpm * ratio);
+  toast(off < .15 ? `Matched at ${show1(effBpm(d))} BPM` : `Closest match, ${show1(off)} BPM apart`);
+}
+function tap(side){
+  const d = deck[side], now = performance.now();
+  if (d.taps.length && now - d.taps.at(-1) > 2000) d.taps = [];
+  d.taps.push(now);
+  if (d.taps.length > 12) d.taps.shift();
+  if (d.taps.length < 5) return toast(`Keep tapping, ${5 - d.taps.length} more`);
+  const bpm = 60000 * (d.taps.length - 1) / (now - d.taps[0]) / d.rate;
+  if (bpm < 40 || bpm > 250) return;
+  d.song.bpm = Math.round(bpm); save(); drawBoth(d.song); renderSongs();
+  toast(`${d.song.title} set to ${d.song.bpm} BPM`);
+}
+const drawBoth = song => ['left','right'].forEach(s => deck[s].song === song && drawDeck(s));
+function hot(side, i){
+  const d = deck[side];
+  if (!d.song) return;
+  if (d.song.hot[i] == null) { d.song.hot[i] = Math.round(d.t * 10) / 10; save(); drawBoth(d.song); toast(`Hot cue ${i + 1} saved at ${fmt(d.t)}`); }
+  else seek(side, d.song.hot[i], true);
+}
+$('decks').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const side = b.closest('.deck').id, d = deck[side], i = +b.dataset.i;
+  ({
+    play: () => toggle(side), cue: () => seek(side, d.song.cue, true), restart: () => seek(side, 0, true), eject: () => eject(side),
+    setcue: () => { d.song.cue = Math.floor(d.t); save(); drawBoth(d.song); renderSongs(); toast(`Cue set at ${fmt(d.t)}`); },
+    slower: () => setRate(side, d.rate - .05), faster: () => setRate(side, d.rate + .05), sync: () => sync(side), tap: () => tap(side),
+    mute: () => { d.mute = !d.mute; b.innerHTML = icon(d.mute ? 'mute' : 'vol'); b.setAttribute('aria-pressed', d.mute); applyVolumes(); },
+    hot: () => hot(side, i), unhot: () => { d.song.hot[i] = null; save(); drawBoth(d.song); }, relink: () => openEdit(d.song, side)
+  })[b.dataset.a]?.();
+});
+for (const side of ['left', 'right']) {
+  const d = deck[side], {vol, seek: sk, volOut} = d.r;
+  vol.addEventListener('input', () => { d.vol = +vol.value; volOut.textContent = d.vol + '%'; setFill(vol); applyVolumes(); });
+  sk.addEventListener('input', () => { d.seeking = true; d.r.now.textContent = fmt(sk.value / 1000 * d.dur); setFill(sk); });
+  sk.addEventListener('change', () => { d.seeking = false; if (d.dur) seek(side, sk.value / 1000 * d.dur); });
+}
 
-      try {
-        const url = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
-        const host = url.hostname.replace(/^www\./, '').replace(/^m\./, '');
-        if (host === 'youtu.be') {
-          const id = url.pathname.split('/').filter(Boolean)[0];
-          return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
-        }
-        if (host === 'youtube.com' || host === 'music.youtube.com') {
-          const v = url.searchParams.get('v');
-          if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
-          const parts = url.pathname.split('/').filter(Boolean);
-          if (['shorts', 'live', 'embed', 'v'].includes(parts[0]) && parts[1]) {
-            return /^[a-zA-Z0-9_-]{11}$/.test(parts[1]) ? parts[1] : null;
-          }
-        }
-      } catch (e) {
-        // Fallback regex below
-      }
-      const match = trimmed.match(/(?:v=|youtu\.be\/|\/embed\/|\/shorts\/|\/live\/)([a-zA-Z0-9_-]{11})/);
-      return match ? match[1] : null;
-    }
-
-    function parseCueToSeconds(str) {
-      if (!str) return 0;
-      const s = String(str).trim();
-      if (/^\d+$/.test(s)) return parseInt(s, 10);
-      const parts = s.split(':').map(n => parseInt(n, 10));
-      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-        return Math.max(0, parts[0] * 60 + parts[1]);
-      }
-      return 0;
-    }
-
-    function formatSeconds(sec) {
-      const s = Math.max(0, Math.floor(sec || 0));
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${m}:${r.toString().padStart(2, '0')}`;
-    }
-
-    function getYtSearchUrl(title, artist, extra = '') {
-      const q = encodeURIComponent(`${artist} ${title} ${extra}`.trim());
-      return `https://www.youtube.com/results?search_query=${q}`;
-    }
-
-    // YouTube IFrame Player API ready callback
-    window.onYouTubeIframeAPIReady = function () {
-      const status = document.getElementById('ytApiStatus');
-      status.textContent = 'YT API: Ready';
-      status.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-      createSlotPlayer('left', 'ytPlayerLeft');
-      createSlotPlayer('right', 'ytPlayerRight');
-    };
-
-    function createSlotPlayer(side, elementId) {
-      const playerVars = {
-        playsinline: 1,
-        rel: 0,
-        modestbranding: 1,
-      };
-      if (window.location.protocol.startsWith('http')) {
-        playerVars.origin = window.location.origin;
-      }
-
-      try {
-        slots[side].player = new YT.Player(elementId, {
-          width: '100%',
-          height: '100%',
-          playerVars,
-          events: {
-            onReady: () => {
-              slots[side].isReady = true;
-              applyVolumes();
-              if (slots[side].pendingLoad) {
-                const { ytId, startSeconds } = slots[side].pendingLoad;
-                slots[side].pendingLoad = null;
-                safeLoadVideo(side, ytId, startSeconds);
-              }
-            },
-            onStateChange: (event) => {
-              const playing = event.data === YT.PlayerState.PLAYING;
-              slots[side].isPlaying = playing;
-              updateSlotPlayUI(side);
-            },
-            onError: (event) => {
-              showSlotError(side, event.data);
-            }
-          }
-        });
-      } catch (e) {
-        console.error('YT Player init failed:', e);
-      }
-    }
-
-    function safeLoadVideo(side, ytId, startSeconds = 0) {
-      const slot = slots[side];
-      hideSlotError(side);
-      if (!slot.isReady || !slot.player || typeof slot.player.loadVideoById !== 'function') {
-        slot.pendingLoad = { ytId, startSeconds };
-        return;
-      }
-      try {
-        slot.player.loadVideoById({ videoId: ytId, startSeconds: startSeconds || 0 });
+/* ---------- YouTube ---------- */
+let apiTimer;
+function apiStatus(cls, text){ $('api').className = 'api ' + cls; $('api').lastElementChild.textContent = text; $('apiRetry').hidden = cls !== 'bad'; }
+/* The callback is defined before the script is requested, so a cached script can't fire too early. */
+window.onYouTubeIframeAPIReady = () => {
+  for (const side of ['left', 'right']) {
+    const d = deck[side];
+    if (d.player) continue;
+    const vars = {rel: 0, playsinline: 1, iv_load_policy: 3};
+    if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+    d.player = new YT.Player('yt-' + side, {width: '100%', height: '100%', playerVars: vars, events: {
+      onReady: () => {
+        d.ready = true;
+        const f = d.player.getIframe?.(); if (f) f.title = Name(side) + ' deck video';
+        if (deck.left.ready && deck.right.ready) { clearTimeout(apiTimer); apiStatus('ok', 'YouTube connected'); }
         applyVolumes();
-      } catch (e) {
-        showSlotError(side, 150);
-      }
+        if (d.pending && d.song) { startLoad(side, d.pending.play); drawDeck(side); }
+      },
+      onStateChange: e => onState(side, e.data),
+      onError: e => onError(side, e.data),
+      onPlaybackRateChange: e => { if (d.playing && Date.now() - Math.max(d.startedAt, d.rateAt || 0) > 1500) { d.rate = e.data; drawDeck(side); } },
+      onAutoplayBlocked: () => { d.wantPlay = false; drawDeck(side); toast(`Your browser blocked autoplay. Press Play on the ${side} deck.`, {err: true}); }
+    }});
+  }
+};
+function connect(){
+  apiStatus('', 'Connecting to YouTube');
+  clearTimeout(apiTimer);
+  const fail = () => apiStatus('bad', "Can't reach YouTube");
+  apiTimer = setTimeout(fail, 15000);
+  if (window.YT?.Player) return window.onYouTubeIframeAPIReady();
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = () => { clearTimeout(apiTimer); s.remove(); fail(); };
+  document.head.append(s);
+}
+$('apiRetry').onclick = () => deck.left.player ? location.reload() : connect();
+
+function onState(side, st){
+  const d = deck[side];
+  if (!d.song || d.error && st !== 1) return;   // YouTube also reports a state right after an error
+  d.state = st;
+  const was = d.playing;
+  d.playing = st === 1 || st === 3 && was;      // brief rebuffering still counts as playing
+  if (st === 1) {
+    d.error = false; d.wantPlay = false; clearTimeout(d.watch);
+    if (!was) d.startedAt = Date.now();
+    if (d.fresh) { d.fresh = false; played.add(d.song.id); renderSongs(); }
+    if (d.videoId !== d.song.ytId && d.tried.length > 1 && d.tried.includes(d.song.ytId)) {   // a backup worked, so use it from now on
+      d.song.alts = [...d.song.alts.filter(a => a !== d.videoId), d.song.ytId]; d.song.ytId = d.videoId; save();
     }
+    if (call(d, 'getPlaybackRate') !== d.rate) { d.rateAt = Date.now(); call(d, 'setPlaybackRate', d.rate); }
+    applyVolumes();
+  }
+  if (st === 0) { d.wantPlay = false; d.t = d.dur; if (auto && !fade) autoAdvance(side); }
+  drawDeck(side); drawFadeBtn(); wake();
+}
+function onError(side, code){
+  const d = deck[side];
+  if (!d.song) return;
+  const wanted = d.wantPlay || d.playing;
+  d.playing = false;
+  const next = code === 153 ? null : [d.song.ytId, ...d.song.alts].find(a => !d.tried.includes(a));
+  if (next) { toast(`That upload of ${d.song.title} won't play here, trying another`); return void loadDeck(side, d.song, {id: next, play: wanted, quiet: true}); }
+  d.error = true; d.wantPlay = false; clearTimeout(d.watch);
+  $('toast').classList.remove('show');
+  const [h, t] = code === 153 ? ['YouTube needs a web address', 'This page has to be opened from http or https. See the note at the top.']
+    : code === 101 || code === 150 ? ['The owner blocked this video', "It can't play outside YouTube. An audio or lyric upload usually works."]
+    : code === 100 ? ['This video is gone', 'It was removed or made private. Pick another upload.']
+    : ["This video won't play", `YouTube returned error ${code}. Pick another upload.`];
+  d.r.errHead.textContent = h; d.r.errText.textContent = t; d.r.errLink.href = searchUrl(d.song);
+  if (code === 153) $('originNotice').hidden = false;
+  if (fade?.to === side) stopFade(true);
+  drawDeck(side); drawFadeBtn(); wake();
+  if (auto && code !== 153) { played.add(d.song.id); setTimeout(() => auto && deck[side].error && autoReplace(side), 800); }
+}
 
-    function showSlotError(side, code) {
-      const overlay = document.getElementById(`${side}ErrorOverlay`);
-      const msg = document.getElementById(`${side}ErrorMsg`);
-      const link = document.getElementById(`${side}FallbackLink`);
-      const song = slots[side].song;
-
-      if (code === 101 || code === 150) {
-        msg.textContent = 'This YouTube video blocks embedding. Try an Audio / Topic version instead.';
-      } else if (code === 100) {
-        msg.textContent = 'Video not found or removed on YouTube.';
-      } else {
-        msg.textContent = `YouTube Error ${code}. Check the link or host over http/https.`;
-      }
-
-      if (song) {
-        link.href = getYtSearchUrl(song.title, song.artist, 'audio topic');
-      }
-      overlay.classList.remove('hidden');
-      overlay.classList.add('flex');
+/* ---------- Mixer ---------- */
+let mix = 50, fade = null;
+function gains(m = mix){
+  const x = m / 100;
+  return settings.curve === 'smooth' ? {left: Math.cos(x * Math.PI / 2), right: Math.sin(x * Math.PI / 2)}
+    : {left: Math.min(1, 2 - 2 * x), right: Math.min(1, 2 * x)};
+}
+function setMix(v){ mix = clamp(v, 0, 100); $('mix').value = mix; applyVolumes(); }
+function applyVolumes(){
+  const g = gains();
+  for (const side of ['left', 'right']) {
+    const d = deck[side], v = d.mute ? 0 : Math.round(g[side] * d.vol * settings.master / 100);
+    $(side === 'left' ? 'lvlL' : 'lvlR').textContent = v + '%';
+    if (d.sent !== v || !fade) { d.sent = v; call(d, 'setVolume', v); if (v && call(d, 'isMuted')) call(d, 'unMute'); }
+  }
+  $('mix').setAttribute('aria-valuetext', `Left ${Math.round(g.left * 100)}%, right ${Math.round(g.right * 100)}%`);
+  if (!fade) drawFadeBtn();
+}
+function drawCurve(){
+  for (const [side, id] of [['left', 'curveL'], ['right', 'curveR']]) {
+    let p = 'M0 40';
+    for (let i = 0; i <= 100; i += 2) p += `L${i} ${(40 - gains(i)[side] * 34).toFixed(1)}`;
+    $(id).setAttribute('d', p + 'L100 40Z');
+  }
+}
+function fadeTarget(){
+  const l = deck.left.playing, r = deck.right.playing;
+  if (l !== r) return l ? 'right' : 'left';
+  if (l && r) return gains().left >= gains().right ? 'right' : 'left';
+  return mix <= 50 ? 'right' : 'left';
+}
+function drawFadeBtn(){ $('fadeBtn').textContent = fade ? 'Stop fade' : 'Fade to ' + fadeTarget(); }
+function startFade(to = fadeTarget()){
+  const from = other(to), inn = deck[to], out = deck[from];
+  if (!inn.song || inn.error) {
+    const next = auto ? takeNext() : null;
+    if (!next) return toast(`Load a song on the ${to} first`, {err: true});
+    loadDeck(to, next, {play: false, quiet: true});
+  }
+  const f = fade = {to, dur: settings.fade * 1000, start: 0, timer: 0, wait: Date.now()};
+  if (!inn.playing) {
+    if (out.playing) setMix(to === 'right' ? 0 : 100);   // bring the new song in from silence
+    play(to);
+  }
+  f.timer = setInterval(() => {
+    if (!f.start) {                                       // hold the fade until the new song is really playing
+      if (inn.playing) { f.start = performance.now(); f.from = mix; }
+      else if (Date.now() - f.wait > 12000) { stopFade(true); toast(`Fade stopped. ${inn.song?.title || 'The next song'} didn't start.`, {err: true}); }
+      return;
     }
-
-    function hideSlotError(side) {
-      const overlay = document.getElementById(`${side}ErrorOverlay`);
-      overlay.classList.add('hidden');
-      overlay.classList.remove('flex');
+    const p = Math.min(1, (performance.now() - f.start) / f.dur);   // clock time, so background tabs stay on schedule
+    setMix(f.from + ((to === 'right' ? 100 : 0) - f.from) * p);
+    if (p >= 1) {
+      stopFade(true);
+      if (out.playing) pause(from);
+      anchorId = inn.song.id; renderSongs();
+      if (auto) setTimeout(prepNext, 600);
     }
+  }, 50);
+  drawFadeBtn(); drawAuto();
+}
+function stopFade(silent){
+  if (!fade) return;
+  clearInterval(fade.timer);
+  if (!silent) { deck[other(fade.to)].fadeStopped = true; }
+  fade = null; drawFadeBtn(); drawAuto();
+  if (!silent) toast('Fade stopped');
+}
+$('mix').addEventListener('input', e => { if (fade) stopFade(); setMix(+e.target.value); });
+const centre = () => { if (fade) stopFade(true); setMix(50); };
+const toggleFade = () => fade ? stopFade() : startFade();
+$('centreBtn').onclick = centre;
+$('fadeBtn').onclick = toggleFade;
+$('fadeDur').onchange = e => { settings.fade = +e.target.value; save(); };
+$('curve').onchange = e => { settings.curve = e.target.value; save(); drawCurve(); applyVolumes(); };
+$('master').oninput = e => { settings.master = +e.target.value; $('masterOut').textContent = settings.master + '%'; setFill(e.target); applyVolumes(); };
+$('master').onchange = save;
 
-    function loadSongToSlot(songId, side) {
-      const song = songs.find(s => s.id === songId);
-      if (!song) return;
-
-      slots[side].song = song;
-      document.getElementById(`${side}Title`).textContent = song.title;
-      document.getElementById(`${side}Meta`).textContent = `${song.artist} • ${song.vibe}`;
-      document.getElementById(`${side}BpmBadge`).textContent = `${song.bpm} BPM`;
-      document.getElementById(`${side}CueLabel`).textContent = formatSeconds(song.cue || 0);
-
-      // Update BPM pulse speed
-      const dot = document.getElementById(`${side}BeatDot`);
-      const secPerBeat = song.bpm > 0 ? 60 / song.bpm : 0.5;
-      dot.style.setProperty('--beat-duration', `${secPerBeat.toFixed(3)}s`);
-      dot.classList.add('bpm-pulse');
-
-      if (!song.ytId) {
-        openYtModal(song.id);
-        showToast(`Add a YouTube link for "${song.title}"`);
-        renderSongs();
-        return;
-      }
-
-      document.getElementById(`${side}EmptyOverlay`).classList.add('hidden');
-      safeLoadVideo(side, song.ytId, song.cue || 0);
-      showToast(`Loaded "${song.title}" → ${side === 'left' ? 'Left' : 'Right'} Slot`);
-      renderSongs();
+/* ---------- Auto-DJ ---------- */
+let auto = false;
+function takeNext(){
+  while (queue.length) { const s = byId(queue.shift()); if (s?.ytId) { save(); renderQueue(); return s; } }
+  const onDeck = [deck.left.song, deck.right.song];
+  let pool = songs.filter(s => s.ytId && !onDeck.includes(s));
+  if (!pool.length) return null;
+  const unheard = pool.filter(s => !played.has(s.id));
+  if (unheard.length) pool = unheard; else played.clear();
+  const a = byId(anchorId);
+  return a ? pool.map(s => [score(s, a), s]).sort((x, y) => x[0] - y[0])[0][1] : pool[Math.floor(Math.random() * pool.length)];
+}
+const liveSide = () => { const l = deck.left.playing, r = deck.right.playing; return l && r ? (gains().left >= gains().right ? 'left' : 'right') : l ? 'left' : r ? 'right' : null; };
+function prepNext(){
+  const live = liveSide();
+  if (!auto || fade || !live) return;
+  const idle = other(live), d = deck[idle];
+  if (d.playing || d.wantPlay || (d.song && d.fresh && !d.error)) return drawAuto();
+  anchorId = deck[live].song.id;
+  const n = takeNext();
+  if (n) { loadDeck(idle, n, {play: false, quiet: true}); anchorId = deck[live].song.id; renderSongs(); }
+  drawAuto();
+}
+function autoReplace(side){
+  const live = liveSide(), n = takeNext();
+  if (!n) return;
+  loadDeck(side, n, {play: !live, quiet: true});
+  drawAuto();
+}
+function autoAdvance(ended){
+  const to = other(ended), d = deck[to];
+  if (d.playing) return setMix(to === 'right' ? 100 : 0);
+  if (!d.song || !d.fresh || d.error) { const n = takeNext(); if (!n) return; loadDeck(to, n, {play: false, quiet: true}); }
+  setMix(to === 'right' ? 100 : 0);
+  play(to);
+}
+function setAuto(on){
+  auto = on;
+  $('autoBtn').setAttribute('aria-pressed', on);
+  if (on) {
+    if (!songs.some(s => s.ytId)) { setAuto(false); return toast('Add a song with a YouTube link first', {err: true}); }
+    if (!liveSide()) {
+      const side = ['left', 'right'].find(s => deck[s].song && !deck[s].error);
+      if (side) { setMix(side === 'left' ? 0 : 100); play(side); }
+      else { const n = takeNext(); setMix(0); loadDeck('left', n, {play: true, quiet: true}); }
     }
+    prepNext();
+  }
+  drawAuto();
+}
+function drawAuto(){
+  const el = $('autoText'); el.hidden = !auto;
+  if (!auto) return;
+  const live = liveSide(), n = live && deck[other(live)];
+  const text = fade ? `Fading to ${deck[fade.to].song?.title || 'the next song'}` : n?.song && n.fresh ? `Next is ${n.song.title}, ${mixInText(deck[live])}` : 'Auto-DJ is on and picking the next song';
+  if (el.textContent !== text) el.textContent = text;
+}
+const endOf = d => d.song.out && d.song.out < d.dur && d.t < d.song.out + 5 ? d.song.out : d.dur;
+const remain = d => (endOf(d) - d.t) / d.rate - settings.fade - 1;
+const mixInText = d => d.dur ? `mixing in ${fmt(Math.max(0, remain(d)))}` : 'coming up';
+$('autoBtn').onclick = () => setAuto(!auto);
 
-    function togglePlay(side) {
-      const slot = slots[side];
-      if (!slot.song || !slot.song.ytId) {
-        showToast(`Load a song with a YouTube link into ${side === 'left' ? 'Left' : 'Right'} Slot first`);
-        return;
-      }
-      if (!slot.isReady || !slot.player) {
-        showToast('YouTube player is still initializing...');
-        return;
-      }
+setInterval(() => {
+  for (const side of ['left', 'right']) {
+    const d = deck[side];
+    if (!d.song || !d.ready || d.error || d.pending) continue;
+    const dur = call(d, 'getDuration') || 0, t = call(d, 'getCurrentTime');
+    if (dur) d.dur = dur;
+    if (Number.isFinite(t) && (d.playing || d.state === 2)) d.t = t;
+    drawTime(side);
+  }
+  if (!auto) return;
+  const live = liveSide();
+  if (live && !fade) {
+    const d = deck[live], n = deck[other(live)];
+    if (!n.playing && !n.wantPlay && (!n.song || !n.fresh)) prepNext();
+    if (d.dur > 0 && !d.fadeStopped && !n.playing && n.song && n.fresh && remain(d) <= 0) startFade(other(live));
+  }
+  drawAuto();
+}, 250);
+
+/* Keep the screen on while music plays */
+let lock = null;
+async function wake(){
+  const on = deck.left.playing || deck.right.playing;
+  try {
+    if (on && !lock && document.visibilityState === 'visible' && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); }
+    else if (!on && lock) { await lock.release(); lock = null; }
+  } catch { lock = null; }
+}
+document.addEventListener('visibilitychange', wake);
+addEventListener('beforeunload', e => { if (deck.left.playing || deck.right.playing) e.preventDefault(); });
+
+/* ---------- Song list ---------- */
+let filter = 'All';
+const vibes = () => [...new Set([...BASE_VIBES, ...songs.map(s => s.vibe)])];
+const score = (s, a) => (s.bpm && a.bpm ? Math.abs(tempoRatio(s.bpm, a.bpm) - 1) * 100 : 25) + (s.vibe === a.vibe ? 0 : 6);
+const isMatch = (s, a) => a && s !== a && s.vibe === a.vibe && s.bpm && a.bpm && Math.abs(tempoRatio(s.bpm, a.bpm) - 1) * a.bpm <= 6;
+const openList = () => playlists.find(p => 'list:' + p.id === filter);
+function renderChips(){
+  const list = ['All', 'Favourites', ...vibes().filter(v => BASE_VIBES.includes(v) || songs.some(s => s.vibe === v))];
+  if (songs.some(s => !s.ytId)) list.push('Needs link');
+  const all = [...list.map(v => [v, v]), ...playlists.map(p => ['list:' + p.id, p.name.length > 34 ? p.name.slice(0, 32).trim() + '…' : p.name])];
+  if (!all.some(x => x[0] === filter)) filter = 'All';
+  $('chips').innerHTML = all.map(([k, v]) => `<button class="chip" data-f="${esc(k)}" aria-pressed="${k === filter}">${k.startsWith('list:') ? icon('list') + ' ' : ''}${esc(v)}</button>`).join('');
+  const p = openList(); $('plBar').hidden = !p;
+  if (p) { const n = listSongs(p).length; $('plName').textContent = p.name; $('plInfo').textContent = `Playlist, ${n} ${n === 1 ? 'song' : 'songs'}`; }
+}
+function renderSongs(){
+  renderChips();
+  const words = $('search').value.trim().toLowerCase().split(/\s+/).filter(Boolean), a = byId(anchorId);
+  const pl = openList();
+  let list = (pl ? listSongs(pl) : songs).filter(s => (pl || filter === 'All' || (filter === 'Favourites' ? s.fav : filter === 'Needs link' ? !s.ytId : s.vibe === filter))
+    && words.every(w => `${s.title} ${s.artist} ${s.vibe} ${s.bpm || ''}`.toLowerCase().includes(w)));
+  const by = {title: (x, y) => x.title.localeCompare(y.title), artist: (x, y) => x.artist.localeCompare(y.artist), bpm: (x, y) => (x.bpm || 999) - (y.bpm || 999), new: (x, y) => y.id - x.id,
+    match: a ? (x, y) => isMatch(y, a) - isMatch(x, a) || score(x, a) - score(y, a) : null}[settings.sort];
+  if (by) list = [...list].sort(by);
+  const need = songs.filter(s => !s.ytId).length;
+  $('count').textContent = `${songs.length} ${songs.length === 1 ? 'song' : 'songs'}` + (need ? `, ${need} without a link` : '') + (settings.sort === 'match' && a ? `. Matched to ${a.title}` : '');
+  const f = document.activeElement, keep = f?.closest?.('.song') ? [f.closest('.song').dataset.id, f.dataset.s] : null;
+  $('songs').innerHTML = list.map(s => {
+    const on = ['left', 'right'].filter(x => deck[x].song === s), m = isMatch(s, a);
+    const tag = !s.ytId ? '<span class="tag no">Needs a link</span>' : on.length ? `<span class="tag">On the ${on.join(' and ')}</span>` : m ? '<span class="tag">Good match</span>' : played.has(s.id) ? 'Played' : '';
+    return `<li class="song${m ? ' match' : ''}${on.length ? ' on' : ''}" style="--dc:var(--${on[0] || 'left'})" draggable="true" data-id="${s.id}">
+      <button class="star" data-s="fav" aria-pressed="${s.fav}" aria-label="Favourite ${esc(s.title)}">${icon('star')}</button>
+      <div style="min-width:0"><p class="t" title="${esc(s.title)}">${esc(s.title)}</p><p class="s">${tag}${tag && s.artist ? ' &nbsp;' : ''}${esc(s.artist)}</p></div>
+      <span class="v">${esc(s.vibe)}</span><span class="bpm">${s.bpm ? show1(s.bpm) : '?'} <small>BPM</small></span>
+      <div class="acts">${s.ytId ? `<button class="btn l" data-s="left" aria-label="Load ${esc(s.title)} on the left">Left</button><button class="btn r" data-s="right" aria-label="Load ${esc(s.title)} on the right">Right</button><button class="btn icon quiet" data-s="queue" aria-label="Add ${esc(s.title)} to Up next" title="Add to Up next">${icon('list')}</button>` : '<button class="btn" data-s="edit">Add link</button>'}
+        <button class="btn icon quiet" data-s="edit" aria-label="Edit ${esc(s.title)}" title="Edit">${icon('edit')}</button></div></li>`;
+  }).join('') || `<li class="none">${songs.length ? 'No songs match.<br><button class="btn" data-s="reset">Show all songs</button>' : 'Your library is empty.<br><button class="btn" data-s="starter">Load the starter songs</button>'}</li>`;
+  if (keep) $('songs').querySelector(`[data-id="${keep[0]}"] [data-s="${keep[1]}"]`)?.focus({preventScroll: true});
+}
+$('songs').addEventListener('click', e => {
+  const b = e.target.closest('[data-s]'); if (!b) return;
+  const s = byId(+b.closest('.song')?.dataset.id), a = b.dataset.s;
+  if (a === 'reset') { filter = 'All'; $('search').value = ''; renderSongs(); }
+  else if (a === 'starter') { songs = cleanList(DEFAULTS.map(makeDefault)); save(); renderSongs(); }
+  else if (a === 'left' || a === 'right') loadDeck(a, s);
+  else if (a === 'fav') { s.fav = !s.fav; save(); renderSongs(); }
+  else if (a === 'queue') enqueue(s);
+  else openEdit(s);
+});
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; renderSongs(); [...$('chips').children].find(c => c.dataset.f === filter)?.focus(); } });
+$('search').addEventListener('input', renderSongs);
+$('sort').onchange = e => { settings.sort = e.target.value; save(); renderSongs(); };
+
+/* ---------- Up next ---------- */
+function enqueue(s){
+  if (!s.ytId) return openEdit(s);
+  if (queue.includes(s.id)) return toast(`${s.title} is already in Up next`);
+  queue.push(s.id); save(); renderQueue(); toast(`Added ${s.title} to Up next`);
+}
+function renderQueue(){
+  $('qEmpty').hidden = queue.length > 0; $('clearQ').hidden = !queue.length;
+  $('queue').innerHTML = queue.map((id, i) => { const s = byId(id); return `<li data-i="${i}"><div style="min-width:0"><p class="t">${esc(s.title)}</p><p class="s">${esc(s.artist)}${s.bpm ? `, ${show1(s.bpm)} BPM` : ''}</p></div>
+    <div class="acts"><button class="btn icon" data-q="up" ${i ? '' : 'disabled'} aria-label="Move ${esc(s.title)} up">${icon('up')}</button><button class="btn icon" data-q="down" ${i < queue.length - 1 ? '' : 'disabled'} aria-label="Move ${esc(s.title)} down">${icon('down')}</button><button class="btn icon" data-q="x" aria-label="Remove ${esc(s.title)}">${icon('x')}</button></div></li>`; }).join('');
+}
+$('queue').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'); if (!b) return;
+  const i = +b.closest('li').dataset.i, a = b.dataset.q, j = a === 'up' ? i - 1 : i + 1;
+  if (a === 'x') queue.splice(i, 1); else [queue[i], queue[j]] = [queue[j], queue[i]];
+  save(); renderQueue();
+  if (a !== 'x') { const li = $('queue').children[j]; (li.querySelector(`[data-q=${a}]:not(:disabled)`) || li.querySelector('[data-q]:not(:disabled)')).focus(); }
+});
+$('clearQ').onclick = () => { const old = queue; queue = []; save(); renderQueue(); toast('Up next cleared', {undo: () => { queue = old.filter(byId); save(); renderQueue(); }}); };
+
+/* ---------- Drag and drop: songs from the list, or links from other tabs ---------- */
+const dragOn = on => document.body.classList.toggle('dragging', on);
+const overEnd = () => document.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
+const usable = e => [...e.dataTransfer.types].some(t => ['application/x-vibemix', 'text/uri-list', 'text/plain'].includes(t));
+$('songs').addEventListener('dragstart', e => {
+  const li = e.target.closest?.('.song'); if (!li) return;
+  e.dataTransfer.setData('application/x-vibemix', li.dataset.id);
+  e.dataTransfer.effectAllowed = 'copy';
+  li.classList.add('dragged'); setTimeout(() => dragOn(true));
+});
+document.addEventListener('dragend', () => { dragOn(false); overEnd(); document.querySelector('.dragged')?.classList.remove('dragged'); });
+document.addEventListener('dragenter', e => { if (usable(e)) dragOn(true); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) { dragOn(false); overEnd(); } });
+for (const zone of [deck.left.el, deck.right.el, $('side'), ...document.querySelectorAll('[data-drop]')]) {
+  const to = zone.dataset.drop || zone.id;
+  zone.addEventListener('dragover', e => { if (!usable(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; if (!zone.classList.contains('over')) { overEnd(); zone.classList.add('over'); } });
+  zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) zone.classList.remove('over'); });
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); dragOn(false); overEnd();
+    let s = byId(+e.dataTransfer.getData('application/x-vibemix'));
+    if (!s) {
+      const l = parseLink((e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain')).split('\n')[0]);
+      if (l?.list && !l.id) return void addPlaylist(l.list, to === 'side' ? queueList : to === 'left' || to === 'right' ? p => { const x = listSongs(p)[0]; if (x) loadDeck(to, x); } : null);
+      if (!l?.id) return toast("That isn't a YouTube link", {err: true});
+      s = songs.find(x => x.ytId === l.id) || addLink(l);
+      save(); renderSongs();
+    }
+    to === 'side' ? enqueue(s) : loadDeck(to, s);
+  });
+}
+
+/* ---------- Adding songs ---------- */
+function splitTitle(title, author){
+  const t = title.replace(/\s*[([][^)\]]*(official|video|audio|visuali[sz]er|lyrics?|hd|4k)[^)\]]*[)\]]/gi, '').replace(/\s*\|.*$/, '').trim() || title;
+  const m = t.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+  return m ? {artist: m[1].trim(), title: m[2].trim()} : {artist: (author || '').replace(/ - Topic$/, ''), title: t};
+}
+function addLink(l){
+  const s = cleanSong({id: newId(), title: `Video ${l.id}`, ytId: l.id, cue: l.t, vibe: BASE_VIBES.includes(filter) ? filter : 'Other'}, new Set(songs.map(x => x.id)));
+  songs.unshift(s); fillDetails([s]); return s;
+}
+/* Look up titles a few at a time. Resolves to the songs YouTube says can't be played here. */
+const unnamed = s => s.title === `Video ${s.ytId}`;
+async function fillDetails(list, quiet){
+  const todo = list.filter(unnamed), dead = []; let failed = 0, last = Date.now();
+  const flush = () => { last = Date.now(); save(); renderSongs(); renderQueue(); };
+  await Promise.all(Array.from({length: Math.min(6, todo.length)}, async () => {
+    for (let s; (s = todo.shift());) {
       try {
-        if (slot.isPlaying) {
-          slot.player.pauseVideo();
-        } else {
-          slot.player.playVideo();
-        }
-      } catch (e) {
-        showToast('Tap the video player once to start playback');
-      }
+        const res = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + s.ytId));
+        if ([400, 401, 403, 404].includes(res.status)) { dead.push(s); continue; }
+        if (!res.ok) throw res.status;
+        const j = await res.json();
+        if (!unnamed(s)) continue;              // renamed by hand in the meantime
+        Object.assign(s, splitTitle(String(j.title || s.title), String(j.author_name || '')));
+        drawBoth(s);
+        if (Date.now() - last > 800) flush();
+      } catch { failed++; }
     }
+  }));
+  flush();
+  if (!quiet && failed + dead.length) toast(dead.length ? "YouTube won't let that video play here. Try another upload." : "Couldn't fetch the title. Use Edit to name the song.", {err: true});
+  return dead;
+}
 
-    function updateSlotPlayUI(side) {
-      const playing = slots[side].isPlaying;
-      document.getElementById(`${side}PlayIcon`).textContent = playing ? '❚❚' : '▶';
-      document.getElementById(`${side}PlayText`).textContent = playing ? 'Pause' : 'Play';
+/* ---------- Playlists ---------- */
+/* A spare, off-screen YouTube player opens the playlist and tells us which videos are in it. */
+function readPlaylist(id){
+  return new Promise((ok, no) => {
+    if (!window.YT?.Player) return no('YouTube isn\'t connected yet. Try again in a moment.');
+    const box = document.createElement('div'); $('loader').replaceChildren(box);
+    let p, poll;
+    const end = (f, v) => { clearInterval(poll); clearTimeout(t); try { p.destroy(); } catch {} $('loader').replaceChildren(); f(v); };
+    const t = setTimeout(() => end(no, "Couldn't open that playlist. Make sure it's public or unlisted, not private."), 15000);
+    const vars = {}; if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+    p = new YT.Player(box, {width: 200, height: 200, playerVars: vars, events: {onReady: () => {
+      p.cuePlaylist({listType: 'playlist', list: id});
+      poll = setInterval(() => { const l = p.getPlaylist?.(); if (l?.length) end(ok, [...new Set(l.filter(isId))]); }, 200);
+    }}});
+  });
+}
+let reading = false;
+async function addPlaylist(id, then){
+  if (/^(WL|LL|LM)$/.test(id)) return toast('Watch later and Liked videos are private to your account. Save the songs to a normal playlist first.', {err: true});
+  if (reading) return toast('Still reading the last playlist');
+  reading = true; $('addBtn').disabled = $('plRefresh').disabled = true;
+  $('addHint').className = 'hint'; $('addHint').textContent = 'Reading the playlist from YouTube';
+  try {
+    const vids = await readPlaylist(id), old = playlists.find(p => p.id === id), had = new Set(old?.ids);
+    const name = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/playlist?list=' + id)).then(x => x.ok ? x.json() : {}).then(j => j.title).catch(() => '');
+    const have = new Map(songs.filter(s => s.ytId).map(s => [s.ytId, s])), used = new Set(songs.map(s => s.id));
+    const vibe = BASE_VIBES.includes(filter) ? filter : 'Other';
+    const fresh = [], all = vids.map(v => have.get(v) || (fresh.push(cleanSong({title: `Video ${v}`, ytId: v, vibe, from: id}, used)), fresh.at(-1)));
+    songs.unshift(...fresh);
+    const pl = old || {id, ids: []};
+    pl.name = String(name || old?.name || 'Playlist ' + (playlists.length + 1)).replace(/\s+/g, ' ').trim().slice(0, 120);
+    pl.ids = all.map(s => s.id);
+    if (!old) playlists.push(pl);
+    const added = pl.ids.filter(x => !had.has(x)).length;
+    filter = 'list:' + id; $('search').value = ''; $('sort').value = settings.sort = 'list';
+    save(); renderSongs(); $('plBar').scrollIntoView({block: 'center'});
+    toast(old ? (added ? `${added} new in ${pl.name}` : `${pl.name} is up to date`) : `Added ${pl.name}, ${pl.ids.length} songs`);
+    $('addHint').textContent = 'Filling in song titles';
+    then?.(pl);
+    const dead = (await fillDetails(fresh, true)).filter(s => ![deck.left.song, deck.right.song].includes(s));
+    if (dead.length) {
+      songs = songs.filter(s => !dead.includes(s)); queue = queue.filter(byId); pl.ids = pl.ids.filter(byId);
+      save(); renderSongs(); renderQueue();
+      toast(`Left out ${dead.length} ${dead.length === 1 ? 'video' : 'videos'} that can't play outside YouTube`);
     }
+  } catch (e) { toast(typeof e === 'string' ? e : "Couldn't read that playlist. Try again.", {err: true}); if (typeof e !== 'string') console.error(e); }
+  reading = false; $('addBtn').disabled = $('plRefresh').disabled = false; addHint();
+}
+function queueList(p, first){
+  const ids = listSongs(p).filter(s => s.ytId).map(s => s.id), add = ids.filter(id => !queue.includes(id));
+  queue = first ? [...ids, ...queue.filter(id => !ids.includes(id))] : [...queue, ...add];
+  save(); renderQueue();
+  if (!first) toast(add.length ? `Added ${add.length} songs to Up next` : 'Those songs are already in Up next');
+}
+$('plQueue').onclick = () => queueList(openList());
+$('plPlay').onclick = () => {
+  const p = openList(); if (!listSongs(p).some(s => s.ytId)) return toast('This playlist is empty', {err: true});
+  queueList(p, true);
+  const live = liveSide();
+  if (live && !fade) {                           // something is playing: line the playlist up on the other deck
+    const o = other(live); if (!deck[o].playing) loadDeck(o, takeNext(), {play: false, quiet: true});
+    if (!auto) setAuto(true); else drawAuto();
+  } else if (!fade) { const n = takeNext(); setMix(0); loadDeck('left', n, {play: true, quiet: true}); setAuto(true); }
+  toast(`Auto-DJ is playing ${p.name}`);
+};
+$('plRefresh').onclick = () => addPlaylist(openList().id);
+$('plRemove').onclick = () => {
+  const p = openList(), was = {songs, queue, playlists};
+  playlists = playlists.filter(x => x !== p);
+  const keep = new Set([...playlists.flatMap(x => x.ids), deck.left.song?.id, deck.right.song?.id]);
+  songs = songs.filter(s => !(s.from === p.id && p.ids.includes(s.id) && !s.fav && !keep.has(s.id)));
+  queue = queue.filter(byId); filter = 'All'; save(); renderSongs(); renderQueue();
+  toast(`Removed ${p.name}. Favourites were kept.`, {undo: () => { ({songs, queue, playlists} = was); save(); renderSongs(); renderQueue(); }});
+};
+function readLinks(){
+  const out = {ok: [], lists: [], whole: '', dup: 0, bad: 0}, seen = new Set();
+  for (const w of $('addUrl').value.split(/[\s,]+/).filter(Boolean)) {
+    const l = parseLink(w);
+    if (l?.id && l.list) out.whole = l.list;
+    if (l && !l.id) { if (!out.lists.includes(l.list)) out.lists.push(l.list); } else if (!l) out.bad++;
+    else if (seen.has(l.id) || songs.some(s => s.ytId === l.id)) out.dup++;
+    else { seen.add(l.id); out.ok.push(l); }
+  }
+  return out;
+}
+const HINT = $('addHint').textContent;
+function addHint(){
+  const h = $('addHint'), v = $('addUrl').value.trim(), r = readLinks(), n = r.ok.length;
+  const parts = [];
+  if (n) parts.push(`${n} ${n === 1 ? 'song' : 'songs'} ready to add.`);
+  if (r.dup) parts.push(`${r.dup} already in your library.`);
+  if (r.lists.length) parts.push(`${r.lists.length} ${r.lists.length === 1 ? 'playlist' : 'playlists'} ready to add.`);
+  $('wholeBtn').hidden = !r.whole;
+  if (r.bad) parts.push(`${r.bad} ${r.bad === 1 ? "isn't a YouTube link" : "aren't YouTube links"}.`);
+  h.textContent = v ? parts.join(' ') : HINT;
+  h.className = 'hint' + (!v ? '' : n || r.lists.length ? ' good' : r.whole ? '' : ' err');
+  return r;
+}
+$('addUrl').addEventListener('input', addHint);
+$('addUrl').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('addForm').requestSubmit(); } });
+$('wholeBtn').onclick = () => { const id = readLinks().whole; $('addUrl').value = ''; addHint(); addPlaylist(id); };
+$('addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (reading) return;
+  if (!$('addUrl').value.trim()) { $('addUrl').focus(); return toast('Paste a YouTube link first', {err: true}); }
+  const r = addHint(); if (!r.ok.length && !r.lists.length) return;
+  $('addUrl').value = ''; addHint();
+  r.ok.reverse().forEach(addLink);
+  if (r.lists.length) { save(); renderSongs(); for (const id of r.lists) await addPlaylist(id); return; }
+  filter = 'All'; $('search').value = ''; save(); renderSongs();
+  toast(r.ok.length === 1 ? 'Song added' : `${r.ok.length} songs added`);
+});
 
-    function jumpToCue(side) {
-      const slot = slots[side];
-      if (!slot.song || !slot.isReady || !slot.player) return;
-      slot.player.seekTo(slot.song.cue || 0, true);
-      showToast(`Jumped to Cue ${formatSeconds(slot.song.cue || 0)}`);
-    }
+/* ---------- Edit dialog ---------- */
+let editing = null, editSide = null;
+function openEdit(s, side = null){
+  editing = s; editSide = side;
+  $('editHead').textContent = s.ytId ? 'Edit song' : `Add a link for ${s.title}`;
+  $('eUrl').value = s.ytId ? 'https://www.youtube.com/watch?v=' + s.ytId : '';
+  $('eTitle').value = s.title; $('eArtist').value = s.artist; $('eBpm').value = s.bpm ?? '';
+  $('eVibe').innerHTML = vibes().map(v => `<option>${esc(v)}</option>`).join(''); $('eVibe').value = s.vibe;
+  $('eCue').value = s.cue ? fmt(s.cue) : ''; $('eOut').value = s.out ? fmt(s.out) : '';
+  $('eSearch').href = searchUrl(s); $('eErr').textContent = ''; $('eSave').textContent = side && !s.ytId ? `Save and load ${side}` : 'Save';
+  editHint(); $('editDlg').showModal();
+  if (!s.ytId) $('eUrl').focus();
+}
+function editHint(){
+  const v = $('eUrl').value.trim(), l = parseLink(v), h = $('eUrlHint');
+  h.textContent = !v ? 'Needed before this song can play' : l?.id ? 'Link looks good' : l?.list ? "That's a playlist. Use a single video's link." : "That isn't a YouTube video link";
+  h.className = 'hint' + (!v ? '' : l?.id ? ' good' : ' err');
+}
+$('eUrl').addEventListener('input', editHint);
+$('editForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const s = editing, url = $('eUrl').value.trim(), l = parseLink(url), cue = parseTime($('eCue').value), out = parseTime($('eOut').value), bpm = $('eBpm').value === '' ? null : +$('eBpm').value;
+  const err = url && !l?.id ? ['eUrl', 'Check the YouTube link.'] : !$('eTitle').value.trim() ? ['eTitle', 'Give the song a title.']
+    : $('eBpm').validity.badInput || bpm !== null && !(bpm >= 40 && bpm <= 250) ? ['eBpm', 'BPM has to be between 40 and 250.'] : cue === null ? ['eCue', 'Write the cue point like 0:45.']
+    : out === null ? ['eOut', 'Write the mix-out point like 3:10.'] : out && out <= cue ? ['eOut', 'The mix-out point has to come after the cue point.'] : null;
+  if (err) { $('eErr').textContent = err[1]; $(err[0]).focus(); return; }
+  const changed = (l?.id || '') !== s.ytId;
+  Object.assign(s, {title: $('eTitle').value.trim(), artist: $('eArtist').value.trim(), bpm, vibe: $('eVibe').value, cue: cue || (changed && l?.t) || 0, out});
+  if (changed) { s.ytId = l?.id || ''; s.alts = []; if (!s.ytId) queue = queue.filter(q => q !== s.id); }
+  save(); $('editDlg').close(); renderSongs(); renderQueue(); drawBoth(s);
+  if (s.ytId && editSide && (changed || deck[editSide].error)) return loadDeck(editSide, s);
+  if (changed && s.ytId) for (const side of ['left', 'right']) if (deck[side].song === s && !deck[side].playing) loadDeck(side, s, {play: false, quiet: true});
+  toast('Saved');
+});
+$('eDelete').onclick = () => {
+  const s = editing, i = songs.indexOf(s), q = queue.indexOf(s.id);
+  songs.splice(i, 1); queue = queue.filter(x => x !== s.id);
+  if (anchorId === s.id) anchorId = null;
+  save(); $('editDlg').close(); renderSongs(); renderQueue();
+  toast(`Deleted ${s.title}`, {undo: () => { songs.splice(i, 0, s); if (q >= 0) queue.splice(q, 0, s.id); save(); renderSongs(); renderQueue(); }});
+};
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('mousedown', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } }));
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+document.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = () => $(b.dataset.dismiss).hidden = true);
+$('helpBtn').onclick = () => $('helpDlg').showModal();
 
-    function restartSlot(side) {
-      const slot = slots[side];
-      if (!slot.isReady || !slot.player) return;
-      slot.player.seekTo(0, true);
-    }
+/* ---------- Back up and restore ---------- */
+$('exportBtn').onclick = () => {
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify({songs, playlists}, null, 2)], {type: 'application/json'}));
+  a.href = url; a.download = 'vibemix-dj-library.json'; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast(`Backed up ${songs.length} songs`);
+};
+let incoming = [], incomingLists = [];
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()), list = Array.isArray(j) ? j : j?.songs;
+    incoming = Array.isArray(list) ? cleanList(list) : [];
+    if (!incoming.length) throw 0;
+    const ids = new Set(incoming.map(s => s.id));
+    incomingLists = cleanPlaylists(j.playlists).map(p => ({...p, ids: p.ids.filter(x => ids.has(x))}));
+    const skipped = list.length - incoming.length;
+    $('impText').textContent = `This file has ${incoming.length} ${incoming.length === 1 ? 'song' : 'songs'}${skipped ? ` (${skipped} unreadable and skipped)` : ''}. Add them to the ${songs.length} you have, or replace everything?`;
+    $('importDlg').showModal();
+  } catch { toast("That file isn't a VibeMix library", {err: true}); }
+};
+function swapLibrary(list, lists, msg){
+  const old = songs, oldQ = queue, oldP = playlists;
+  const put = (l, q, p) => { songs = l; playlists = p; queue = q.filter(id => byId(id)?.ytId); for (const x of ['left', 'right']) { const d = deck[x]; if (d.song) d.song = byId(d.song.id)?.ytId === d.song.ytId ? byId(d.song.id) : d.song; } save(); renderSongs(); renderQueue(); };
+  put(list, queue, lists); $('importDlg').close(); toast(msg, {undo: () => put(old, oldQ, oldP)});
+}
+$('impReplace').onclick = () => swapLibrary(incoming, incomingLists, `Library replaced with ${incoming.length} songs`);
+$('impMerge').onclick = () => {
+  const key = s => (s.title + '|' + s.artist).toLowerCase(), have = new Map(songs.flatMap(s => [[key(s), s], ...(s.ytId ? [[s.ytId, s]] : [])]));
+  const used = new Set(songs.map(s => s.id)), add = [], ids = new Map();
+  for (const s of incoming) {
+    let mine = s.ytId && have.get(s.ytId) || have.get(key(s));
+    if (!mine) add.push(mine = cleanSong(s, used));
+    ids.set(s.id, mine.id);
+  }
+  const lists = [...playlists, ...incomingLists.filter(p => !playlists.some(x => x.id === p.id)).map(p => ({...p, ids: [...new Set(p.ids.map(x => ids.get(x)))]}))];
+  swapLibrary([...songs, ...add], lists, `Added ${add.length} ${add.length === 1 ? 'song' : 'songs'}`);
+};
 
-    // Unified Volume Math: mixFactor * individualVolume
-    function getMixFactors(val) {
-      const v = Number(val);
-      const leftFactor = v <= 50 ? 1 : Math.max(0, (100 - v) / 50);
-      const rightFactor = v >= 50 ? 1 : Math.max(0, v / 50);
-      return { leftFactor, rightFactor };
-    }
+/* ---------- Keyboard ---------- */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+  const t = e.target;
+  if (t.matches('textarea,select,input:not([type=range])')) { if (e.key === 'Escape') t.blur(); return; }
+  const k = e.key.toLowerCase();
+  if (k.startsWith('arrow') && t.matches('input[type=range]')) return;
+  if (e.repeat && !k.startsWith('arrow')) return;
+  const cue = s => deck[s].song && seek(s, deck[s].song.cue, true);
+  const map = {q: () => toggle('left'), p: () => toggle('right'), w: () => cue('left'), o: () => cue('right'),
+    arrowleft: () => { if (fade) stopFade(); setMix(mix - 5); }, arrowright: () => { if (fade) stopFade(); setMix(mix + 5); },
+    c: centre, f: toggleFade, d: () => setAuto(!auto), '/': () => $('search').focus(), '?': () => $('helpDlg').showModal()};
+  '1234'.split('').forEach((n, i) => map[n] = () => hot('left', i));
+  '7890'.split('').forEach((n, i) => map[n] = () => hot('right', i));
+  if (map[k]) { e.preventDefault(); map[k](); }
+});
+/* Clicking a video moves the keyboard into YouTube's frame; take it back when the pointer leaves. */
+document.querySelectorAll('.screen').forEach(s => s.addEventListener('pointerleave', () => { if (document.activeElement?.tagName === 'IFRAME' && !document.fullscreenElement) document.activeElement.blur(); }));
 
-    function applyVolumes() {
-      const { leftFactor, rightFactor } = getMixFactors(mixValue);
-      const finalLeft = Math.round(leftFactor * slots.left.indVol);
-      const finalRight = Math.round(rightFactor * slots.right.indVol);
-
-      document.getElementById('mixLeftOut').textContent = `L: ${finalLeft}%`;
-      document.getElementById('mixRightOut').textContent = `R: ${finalRight}%`;
-
-      if (slots.left.isReady && slots.left.player && typeof slots.left.player.setVolume === 'function') {
-        try { slots.left.player.setVolume(finalLeft); } catch (e) {}
-      }
-      if (slots.right.isReady && slots.right.player && typeof slots.right.player.setVolume === 'function') {
-        try { slots.right.player.setVolume(finalRight); } catch (e) {}
-      }
-    }
-
-    function onMixChange(val) {
-      mixValue = Number(val);
-      applyVolumes();
-    }
-
-    function onIndividualVolChange(side, val) {
-      slots[side].indVol = Number(val);
-      document.getElementById(`${side}VolLabel`).textContent = `${val}%`;
-      applyVolumes();
-    }
-
-    function centerMix() {
-      stopAutoFade();
-      mixValue = 50;
-      document.getElementById('mixSlider').value = 50;
-      applyVolumes();
-    }
-
-    function stopAutoFade() {
-      if (autoFadeTimer) {
-        clearInterval(autoFadeTimer);
-        autoFadeTimer = null;
-      }
-      document.getElementById('autoFadeBtn').classList.remove('auto-fading');
-    }
-
-    function startAutoFade() {
-      if (autoFadeTimer) {
-        stopAutoFade();
-        return;
-      }
-      const durationSec = Number(document.getElementById('autoFadeDuration').value) || 8;
-      const startVal = mixValue;
-      const targetVal = startVal < 50 ? 100 : 0;
-      const steps = durationSec * 20;
-      let currentStep = 0;
-
-      document.getElementById('autoFadeBtn').classList.add('auto-fading');
-      showToast(`Auto-fading to ${targetVal === 100 ? 'Right' : 'Left'} over ${durationSec}s`);
-
-      autoFadeTimer = setInterval(() => {
-        currentStep++;
-        const progress = Math.min(1, currentStep / steps);
-        mixValue = Math.round(startVal + (targetVal - startVal) * progress);
-        document.getElementById('mixSlider').value = mixValue;
-        applyVolumes();
-        if (progress >= 1) {
-          stopAutoFade();
-        }
-      }, 50);
-    }
-
-    // Add Song Form
-    function validateAddUrl() {
-      const val = document.getElementById('addUrl').value;
-      const label = document.getElementById('addUrlValidation');
-      if (!val.trim()) {
-        label.textContent = 'Paste URL or 11-char ID';
-        label.className = 'text-[11px] font-mono text-slate-500';
-        return;
-      }
-      const id = extractYouTubeId(val);
-      if (id) {
-        label.textContent = `Valid ID: ${id}`;
-        label.className = 'text-[11px] font-mono text-emerald-400';
-      } else {
-        label.textContent = 'Invalid YouTube URL / ID';
-        label.className = 'text-[11px] font-mono text-rose-400';
-      }
-    }
-
-    function handleAddSong(e) {
-      e.preventDefault();
-      const rawUrl = document.getElementById('addUrl').value.trim();
-      const ytId = extractYouTubeId(rawUrl);
-      if (!ytId) {
-        showToast('Please paste a valid YouTube or YouTube Music URL / ID');
-        return;
-      }
-      const title = document.getElementById('addTitle').value.trim() || `YouTube Track (${ytId})`;
-      const artist = document.getElementById('addArtist').value.trim() || 'Added Track';
-      const bpm = parseInt(document.getElementById('addBpm').value, 10) || 126;
-      const cue = parseCueToSeconds(document.getElementById('addCue').value);
-      const vibe = document.getElementById('addVibe').value;
-
-      const newSong = {
-        id: Date.now(),
-        title,
-        artist,
-        bpm,
-        vibe,
-        ytId,
-        cue,
-      };
-      songs.unshift(newSong);
-      saveSongs();
-      renderSongs();
-
-      e.target.reset();
-      validateAddUrl();
-      showToast(`Added "${title}" to library`);
-    }
-
-    // Modal for attaching/editing YouTube link & Cue
-    function openYtModal(songId) {
-      const song = songs.find(s => s.id === songId);
-      if (!song) return;
-      modalEditingSongId = songId;
-      document.getElementById('modalSongLabel').textContent = `${song.title} — ${song.artist}`;
-      document.getElementById('modalUrlInput').value = song.ytId ? `https://www.youtube.com/watch?v=${song.ytId}` : '';
-      document.getElementById('modalCueInput').value = song.cue ? formatSeconds(song.cue) : '';
-      document.getElementById('modalSearchLink').href = getYtSearchUrl(song.title, song.artist);
-      updateModalPreview();
-      document.getElementById('ytModal').classList.remove('hidden');
-    }
-
-    function closeYtModal() {
-      modalEditingSongId = null;
-      document.getElementById('ytModal').classList.add('hidden');
-    }
-
-    function updateModalPreview() {
-      const val = document.getElementById('modalUrlInput').value.trim();
-      const out = document.getElementById('modalValidationText');
-      if (!val) {
-        out.textContent = 'Waiting for link...';
-        out.className = 'text-[11px] font-mono text-slate-400';
-        return;
-      }
-      const id = extractYouTubeId(val);
-      if (id) {
-        out.textContent = `Valid Video ID: ${id}`;
-        out.className = 'text-[11px] font-mono text-emerald-400';
-      } else {
-        out.textContent = 'Invalid YouTube link or ID';
-        out.className = 'text-[11px] font-mono text-rose-400';
-      }
-    }
-
-    function saveYtModal() {
-      const song = songs.find(s => s.id === modalEditingSongId);
-      if (!song) return;
-      const rawUrl = document.getElementById('modalUrlInput').value.trim();
-      const cueVal = parseCueToSeconds(document.getElementById('modalCueInput').value);
-
-      if (rawUrl) {
-        const id = extractYouTubeId(rawUrl);
-        if (!id) {
-          showToast('Invalid YouTube URL or 11-char ID');
-          return;
-        }
-        song.ytId = id;
-      }
-      song.cue = cueVal;
-      saveSongs();
-      renderSongs();
-
-      // Update live slot labels if this song is loaded
-      ['left', 'right'].forEach(side => {
-        if (slots[side].song && slots[side].song.id === song.id) {
-          slots[side].song = song;
-          document.getElementById(`${side}CueLabel`).textContent = formatSeconds(song.cue || 0);
-        }
-      });
-
-      closeYtModal();
-      showToast(`Saved link for "${song.title}"`);
-    }
-
-    // Export / Import JSON Set Backup
-    function exportSet() {
-      const dataStr = JSON.stringify(songs, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'dj-pushpa-set.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Exported dj-pushpa-set.json');
-    }
-
-    function importSet(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            songs = parsed;
-            saveSongs();
-            renderSongs();
-            showToast(`Imported ${songs.length} songs`);
-          } else {
-            showToast('Invalid JSON format');
-          }
-        } catch (err) {
-          showToast('Could not parse JSON file');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    // Drag and Drop Handlers
-    function handleDragStart(e, songId) {
-      draggedSongId = songId;
-      e.dataTransfer.setData('text/plain', String(songId));
-    }
-    function handleDragEnd() {
-      draggedSongId = null;
-      document.getElementById('slotLeft').classList.remove('slot-drop-active');
-      document.getElementById('slotRight').classList.remove('slot-drop-active-purple');
-    }
-    function handleDragOver(e, side) {
-      e.preventDefault();
-      if (side === 'left') {
-        document.getElementById('slotLeft').classList.add('slot-drop-active');
-      } else {
-        document.getElementById('slotRight').classList.add('slot-drop-active-purple');
-      }
-    }
-    function handleDragLeave(e, side) {
-      if (side === 'left') {
-        document.getElementById('slotLeft').classList.remove('slot-drop-active');
-      } else {
-        document.getElementById('slotRight').classList.remove('slot-drop-active-purple');
-      }
-    }
-    function handleDrop(e, side) {
-      e.preventDefault();
-      document.getElementById('slotLeft').classList.remove('slot-drop-active');
-      document.getElementById('slotRight').classList.remove('slot-drop-active-purple');
-      const id = Number(e.dataTransfer.getData('text/plain')) || draggedSongId;
-      if (id) loadSongToSlot(id, side);
-    }
-
-    // Vibe & BPM Match helper
-    function isVibeMatch(song) {
-      const active = slots.left.song || slots.right.song;
-      if (!active || active.id === song.id) return false;
-      const sameVibe = song.vibe === active.vibe;
-      const closeBpm = Math.abs(song.bpm - active.bpm) <= 6;
-      return sameVibe && closeBpm;
-    }
-
-    function setFilter(vibe) {
-      currentFilter = vibe;
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        const f = btn.dataset.filter;
-        if (f === vibe) {
-          btn.className = 'filter-btn shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-950 shadow transition';
-        } else {
-          const colorMap = {
-            All: 'text-slate-300 border-white/10 hover:bg-white/10',
-            Throwback: 'text-amber-300 border-amber-500/20 hover:bg-amber-500/15',
-            House: 'text-cyan-300 border-cyan-500/20 hover:bg-cyan-500/15',
-            Techno: 'text-indigo-300 border-indigo-500/20 hover:bg-indigo-500/15',
-            Psytrance: 'text-fuchsia-300 border-fuchsia-500/20 hover:bg-fuchsia-500/15',
-            Global: 'text-emerald-300 border-emerald-500/20 hover:bg-emerald-500/15',
-          };
-          btn.className = `filter-btn shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 border transition ${colorMap[f] || ''}`;
-        }
-      });
-      renderSongs();
-    }
-
-    function renderSongs() {
-      const container = document.getElementById('songList');
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-
-      const filtered = songs.filter(song => {
-        const matchVibe = currentFilter === 'All' || song.vibe === currentFilter;
-        const matchQuery = !query ||
-          song.title.toLowerCase().includes(query) ||
-          song.artist.toLowerCase().includes(query) ||
-          String(song.bpm).includes(query) ||
-          song.vibe.toLowerCase().includes(query);
-        return matchVibe && matchQuery;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">No songs match your filter.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(song => {
-        const badgeClass = VIBE_BADGE[song.vibe] || 'bg-slate-800 text-slate-300 border-white/10';
-        const matched = isVibeMatch(song);
-        const searchUrl = getYtSearchUrl(song.title, song.artist);
-
-        return `
-          <div
-            draggable="true"
-            ondragstart="handleDragStart(event, ${song.id})"
-            ondragend="handleDragEnd(event)"
-            class="group flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-3 rounded-xl border transition md:cursor-grab md:active:cursor-grabbing ${
-              matched
-                ? 'bg-emerald-500/10 hover:bg-emerald-500/15 border-emerald-500/40'
-                : 'bg-slate-900/60 hover:bg-slate-800/80 border-white/5 hover:border-white/15'
-            }"
-          >
-            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <span class="hidden md:inline text-slate-500 group-hover:text-slate-300 select-none text-sm leading-none" title="Drag to Left or Right Slot">⋮⋮</span>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2">
-                  <p class="text-sm font-semibold text-white truncate">${song.title}</p>
-                  ${matched ? '<span class="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Match</span>' : ''}
-                </div>
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
-                  <p class="text-xs text-slate-400 truncate">${song.artist}${song.cue ? ` • Cue ${formatSeconds(song.cue)}` : ''}</p>
-                  <span class="sm:hidden px-1.5 py-0.5 rounded text-[10px] font-semibold border ${badgeClass}">${song.vibe}</span>
-                  <span class="sm:hidden text-[11px] font-mono font-bold text-slate-300">${song.bpm} BPM</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="hidden sm:flex items-center gap-2 shrink-0">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${badgeClass}">${song.vibe}</span>
-              <span class="w-16 text-right text-xs font-mono font-bold text-slate-300">${song.bpm} BPM</span>
-            </div>
-
-            <div class="flex items-center gap-1.5 shrink-0 w-full sm:w-auto">
-              <button
-                onclick="openYtModal(${song.id})"
-                class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                  song.ytId
-                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
-                    : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
-                }"
-                title="Attach YouTube / YouTube Music link & Cue"
-              >
-                ${song.ytId ? 'YT ✓' : '+ YT'}
-              </button>
-              <a
-                href="${searchUrl}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hidden sm:inline-flex items-center min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-medium bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/20 transition"
-                title="Search on YouTube"
-              >
-                Search YT ↗
-              </a>
-              <button
-                onclick="loadSongToSlot(${song.id}, 'left')"
-                class="flex-1 sm:flex-none min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 transition active:scale-95"
-              >
-                + Left
-              </button>
-              <button
-                onclick="loadSongToSlot(${song.id}, 'right')"
-                class="flex-1 sm:flex-none min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 transition active:scale-95"
-              >
-                + Right
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // Desktop Keyboard Shortcuts
-    window.addEventListener('keydown', (e) => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        stopAutoFade();
-        mixValue = Math.max(0, mixValue - 5);
-        document.getElementById('mixSlider').value = mixValue;
-        applyVolumes();
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        stopAutoFade();
-        mixValue = Math.min(100, mixValue + 5);
-        document.getElementById('mixSlider').value = mixValue;
-        applyVolumes();
-      } else if (e.key.toLowerCase() === 'c') {
-        centerMix();
-      }
-    });
-
-    // Initialize
-    window.addEventListener('DOMContentLoaded', () => {
-      checkOrigin();
-      applyVolumes();
-      renderSongs();
-    });
-  </script>
+/* ---------- Start ---------- */
+$('fadeDur').value = settings.fade; if (!$('fadeDur').value) $('fadeDur').value = settings.fade = 8;
+$('curve').value = settings.curve; if (!$('curve').value) $('curve').value = settings.curve = 'overlap';
+$('sort').value = settings.sort; if (!$('sort').value) $('sort').value = settings.sort = 'match';
+settings.master = clamp(Number(settings.master) || 0, 0, 100) || 100;
+$('master').value = settings.master; $('masterOut').textContent = settings.master + '%';
+document.querySelectorAll('.vol input,#master').forEach(setFill);
+if (!/^https?:$/.test(location.protocol)) { $('originNotice').hidden = false; $('localUrl').textContent = 'http://localhost:8000/' + (location.pathname.split('/').pop() || ''); }
+if (/iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) $('iosNotice').hidden = false;
+drawDeck('left'); drawDeck('right'); drawCurve(); applyVolumes(); renderSongs(); renderQueue(); save();
+connect();
+if (songs.some(unnamed)) fillDetails(songs, true);   // titles that didn't load last time
+</script>
 </body>
 </html>
